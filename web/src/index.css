@@ -673,3 +673,6 @@ button:disabled { opacity: .65; cursor: default; }
   .feed-actions .quiet-button svg { width: 14px; }
   .reading-row.reading-row-compact { padding-block: .7rem .55rem; }
 }
+
+.sort-read-options { border-top: 1px solid var(--line); margin-top: .28rem; padding-top: .25rem; }
+.sort-read-options p { color: var(--muted); font-size: .75rem; padding: .35rem .65rem .1rem; }

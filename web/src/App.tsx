@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import type { Article, Category, InboxTab, SortOption, Source } from './types';
+import type { Article, Category, InboxReadMode, InboxTab, SortOption, Source } from './types';
 import { db } from './db';
 import { fetchFeedXml } from './services/feedFetcher';
 import { feedRequestUrl, parseFeedXml } from './services/feedParser';
 import { Header, LibraryNavigation, readingSections } from './components/Header';
 import { CategoryFilter } from './components/CategoryFilter';
-import { SortMenu, sortLabels } from './components/SortMenu';
+import { SortMenu, readModeLabels, sortLabels } from './components/SortMenu';
 import { ArticleCard } from './components/ArticleCard';
 import { ReaderModal } from './components/ReaderModal';
 import { SourceManagerModal } from './components/SourceManagerModal';
@@ -15,6 +15,7 @@ import { AlertCircle, CheckCheck, ChevronLeft, ChevronRight, LayoutGrid, List, S
 
 const pageSize = 48;
 const sortStorageKey = 'serenesec_sort';
+const readModeKey = 'serenesec_inbox_read_mode';
 const articleCollator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
 
 export const App: React.FC = () => {
@@ -26,6 +27,10 @@ export const App: React.FC = () => {
   const [sortOption, setSortOption] = useState<SortOption>(() => {
     const saved = localStorage.getItem(sortStorageKey);
     return saved && Object.prototype.hasOwnProperty.call(sortLabels, saved) ? saved as SortOption : 'NEWEST';
+  });
+  const [readMode, setReadMode] = useState<InboxReadMode>(() => {
+    const saved = localStorage.getItem(readModeKey);
+    return saved && Object.prototype.hasOwnProperty.call(readModeLabels, saved) ? saved as InboxReadMode : 'ALL';
   });
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncStatus, setSyncStatus] = useState('');
@@ -215,39 +220,25 @@ export const App: React.FC = () => {
     [articles]
   );
 
-  // Category counts within current tab
-  const categoryCounts = useMemo(() => {
-    let baseList = articles;
-    if (currentTab === 'INBOX') {
-      baseList = articles.filter((a) => a.state !== 'ARCHIVED');
-    } else if (currentTab === 'FAVORITES') {
-      baseList = articles.filter((a) => a.isFavorite);
-    } else if (currentTab === 'SAVED') {
-      baseList = articles.filter((a) => a.isSavedForLater);
-    } else if (currentTab === 'ARCHIVE') {
-      baseList = articles.filter((a) => a.state === 'ARCHIVED');
+  const inboxReadMode = currentTab === 'INBOX' ? readMode : 'ALL';
+
+  const tabArticles = useMemo(() => articles.filter((article) => {
+    switch (currentTab) {
+      case 'INBOX': return article.state !== 'ARCHIVED' && (inboxReadMode !== 'HIDE_READ' || article.state === 'UNREAD');
+      case 'FAVORITES': return article.isFavorite;
+      case 'SAVED': return article.isSavedForLater;
+      case 'ARCHIVE': return article.state === 'ARCHIVED';
     }
+  }), [articles, currentTab, inboxReadMode]);
 
-    const counts: Partial<Record<Category | 'ALL', number>> = {
-      ALL: baseList.length,
-    };
-
-    baseList.forEach((a) => {
-      counts[a.category] = (counts[a.category] || 0) + 1;
-    });
-
+  const categoryCounts = useMemo(() => {
+    const counts: Partial<Record<Category | 'ALL', number>> = { ALL: tabArticles.length };
+    for (const { category } of tabArticles) counts[category] = (counts[category] || 0) + 1;
     return counts;
-  }, [articles, currentTab]);
+  }, [tabArticles]);
 
-  // Filtered and sorted article stream
   const filteredArticles = useMemo(() => {
-    return articles.filter((a) => {
-      // 1. Tab filter
-      if (currentTab === 'INBOX' && a.state === 'ARCHIVED') return false;
-      if (currentTab === 'FAVORITES' && !a.isFavorite) return false;
-      if (currentTab === 'SAVED' && !a.isSavedForLater) return false;
-      if (currentTab === 'ARCHIVE' && a.state !== 'ARCHIVED') return false;
-
+    return tabArticles.filter((a) => {
       // 2. Category filter
       if (selectedCategory !== 'ALL' && a.category !== selectedCategory) {
         return false;
@@ -266,6 +257,10 @@ export const App: React.FC = () => {
 
       return true;
     }).sort((a, b) => {
+      if (inboxReadMode === 'UNREAD_FIRST') {
+        const unreadPriority = Number(b.state === 'UNREAD') - Number(a.state === 'UNREAD');
+        if (unreadPriority) return unreadPriority;
+      }
       const newestFirst = b.publishedDate - a.publishedDate;
       if (sortOption === 'OLDEST') return -newestFirst;
       if (sortOption === 'TITLE_AZ') return articleCollator.compare(a.title, b.title) || newestFirst;
@@ -274,7 +269,7 @@ export const App: React.FC = () => {
       }
       return newestFirst;
     });
-  }, [articles, currentTab, selectedCategory, searchQuery, sortOption]);
+  }, [tabArticles, selectedCategory, searchQuery, sortOption, inboxReadMode]);
 
   const pageCount = Math.max(1, Math.ceil(filteredArticles.length / pageSize));
   const currentPage = Math.min(pageIndex, pageCount - 1);
@@ -292,6 +287,12 @@ export const App: React.FC = () => {
   const resetBrowsing = () => {
     setFocusedIndex(-1);
     setPageIndex(0);
+  };
+
+  const changeReadMode = (mode: InboxReadMode) => {
+    setReadMode(mode);
+    localStorage.setItem(readModeKey, mode);
+    resetBrowsing();
   };
 
   const changePage = (next: number) => {
@@ -350,6 +351,10 @@ export const App: React.FC = () => {
   const handleSelectArticle = async (article: Article) => {
     if (article.state === 'UNREAD') {
       await db.articles.update(article.id, { state: 'READ' });
+      if (inboxReadMode !== 'ALL') {
+        listStart.current?.focus({ preventScroll: true });
+        setFocusedIndex(-1);
+      }
       const updated = { ...article, state: 'READ' as const };
       setArticles((prev) =>
         prev.map((a) => (a.id === article.id ? updated : a))
@@ -431,6 +436,7 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
   }, [
     filteredArticles,
+    inboxReadMode,
     focusedIndex,
     pageStart,
     selectedArticle,
@@ -505,7 +511,7 @@ export const App: React.FC = () => {
               setSortOption(option);
               localStorage.setItem(sortStorageKey, option);
               resetBrowsing();
-            }} />
+            }} readArticles={currentTab === 'INBOX' ? { value: readMode, onChange: changeReadMode } : undefined} />
           </div>
           <div className="feed-meta" ref={listStart} tabIndex={-1}>
             <span aria-live="polite">
@@ -543,7 +549,9 @@ export const App: React.FC = () => {
               ))}
             </div>
           ) : (
-            <EmptyState tab={currentTab} loading={isSyncing && !articles.length} filtered={filtered} onClearFilters={clearFilters} />
+            <EmptyState tab={currentTab} loading={isSyncing && !articles.length} filtered={filtered} onClearFilters={clearFilters}
+              onShowRead={inboxReadMode === 'HIDE_READ' && articles.some((article) => article.state === 'READ')
+                ? () => { changeReadMode('ALL'); listStart.current?.focus(); } : undefined} />
           )}
           {pageCount > 1 && (
             <nav className="reading-pagination" aria-label="Article pages">

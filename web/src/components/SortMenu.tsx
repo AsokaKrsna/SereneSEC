@@ -1,5 +1,5 @@
 import { ArrowDownWideNarrow, Check, ChevronDown } from 'lucide-react';
-import type { SortOption } from '../types';
+import type { InboxReadMode, SortOption } from '../types';
 import { ActionMenu } from './ActionMenu';
 
 export const sortLabels: Record<SortOption, string> = {
@@ -9,12 +9,19 @@ export const sortLabels: Record<SortOption, string> = {
   BY_SOURCE: 'Source A–Z',
 };
 
+export const readModeLabels: Record<InboxReadMode, string> = {
+  ALL: 'Show all',
+  UNREAD_FIRST: 'Unread first',
+  HIDE_READ: 'Hide read',
+};
+
 interface SortMenuProps {
   value: SortOption;
   onChange: (value: SortOption) => void;
+  readArticles?: { value: InboxReadMode; onChange: (value: InboxReadMode) => void };
 }
 
-export function SortMenu({ value, onChange }: SortMenuProps) {
+export function SortMenu({ value, onChange, readArticles }: SortMenuProps) {
   return (
     <ActionMenu label={`Sort articles: ${sortLabels[value]}`} className="filter-picker sort-picker" trigger={
       <>
@@ -29,6 +36,17 @@ export function SortMenu({ value, onChange }: SortMenuProps) {
           <Check className="filter-check" size={16} aria-hidden="true" />
         </button>
       ))}
+      {readArticles && (
+        <div className="sort-read-options" role="group" aria-label="Read articles">
+          <p>Read articles</p>
+          {(Object.keys(readModeLabels) as InboxReadMode[]).map((option) => (
+            <button key={option} type="button" aria-pressed={readArticles.value === option} onClick={() => readArticles.onChange(option)}>
+              <span className="filter-option-label">{readModeLabels[option]}</span>
+              <Check className="filter-check" size={16} aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+      )}
     </ActionMenu>
   );
 }

@@ -77,3 +77,5 @@ export interface Bookmark {
 export type TimeRange = 'TODAY' | 'THIS_WEEK' | 'THIS_MONTH' | 'ALL_TIME';
 export type InboxTab = 'INBOX' | 'FAVORITES' | 'SAVED' | 'ARCHIVE';
 export type SortOption = 'NEWEST' | 'OLDEST' | 'TITLE_AZ' | 'BY_SOURCE';
+
+export type InboxReadMode = 'ALL' | 'UNREAD_FIRST' | 'HIDE_READ';
