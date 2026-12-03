@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import type { Article, Category, InboxTab, Source } from './types';
+import type { Article, Category, InboxTab, SortOption, Source } from './types';
 import { db } from './db';
 import { fetchFeedXml } from './services/feedFetcher';
 import { feedRequestUrl, parseFeedXml } from './services/feedParser';
 import { Header, LibraryNavigation, readingSections } from './components/Header';
 import { CategoryFilter } from './components/CategoryFilter';
+import { SortMenu, sortLabels } from './components/SortMenu';
 import { ArticleCard } from './components/ArticleCard';
 import { ReaderModal } from './components/ReaderModal';
 import { SourceManagerModal } from './components/SourceManagerModal';
@@ -13,6 +14,8 @@ import { EmptyState } from './components/EmptyState';
 import { AlertCircle, CheckCheck, ChevronLeft, ChevronRight, LayoutGrid, List, Search, X } from 'lucide-react';
 
 const pageSize = 48;
+const sortStorageKey = 'serenesec_sort';
+const articleCollator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
 
 export const App: React.FC = () => {
   const [articles, setArticles] = useState<Article[]>([]);
@@ -20,6 +23,10 @@ export const App: React.FC = () => {
   const [currentTab, setCurrentTab] = useState<InboxTab>('INBOX');
   const [selectedCategory, setSelectedCategory] = useState<Category | 'ALL'>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
+  const [sortOption, setSortOption] = useState<SortOption>(() => {
+    const saved = localStorage.getItem(sortStorageKey);
+    return saved && Object.prototype.hasOwnProperty.call(sortLabels, saved) ? saved as SortOption : 'NEWEST';
+  });
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncStatus, setSyncStatus] = useState('');
   const [syncIssue, setSyncIssue] = useState('');
@@ -65,7 +72,6 @@ export const App: React.FC = () => {
   // Load articles from Dexie IndexedDB
   const reloadArticles = useCallback(async () => {
     const list = await db.articles.toArray();
-    list.sort((a, b) => b.publishedDate - a.publishedDate);
     setArticles(list);
   }, []);
 
@@ -259,8 +265,16 @@ export const App: React.FC = () => {
       }
 
       return true;
+    }).sort((a, b) => {
+      const newestFirst = b.publishedDate - a.publishedDate;
+      if (sortOption === 'OLDEST') return -newestFirst;
+      if (sortOption === 'TITLE_AZ') return articleCollator.compare(a.title, b.title) || newestFirst;
+      if (sortOption === 'BY_SOURCE') {
+        return articleCollator.compare(a.sourceName || 'Feed', b.sourceName || 'Feed') || newestFirst;
+      }
+      return newestFirst;
     });
-  }, [articles, currentTab, selectedCategory, searchQuery]);
+  }, [articles, currentTab, selectedCategory, searchQuery, sortOption]);
 
   const pageCount = Math.max(1, Math.ceil(filteredArticles.length / pageSize));
   const currentPage = Math.min(pageIndex, pageCount - 1);
@@ -487,6 +501,11 @@ export const App: React.FC = () => {
               onSelectCategory={(category) => { setSelectedCategory(category); resetBrowsing(); }}
               categoryCounts={categoryCounts}
             />
+            <SortMenu value={sortOption} onChange={(option) => {
+              setSortOption(option);
+              localStorage.setItem(sortStorageKey, option);
+              resetBrowsing();
+            }} />
           </div>
           <div className="feed-meta" ref={listStart} tabIndex={-1}>
             <span aria-live="polite">

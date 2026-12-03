@@ -24,18 +24,18 @@ export function CategoryFilter({ selectedCategory, onSelectCategory, categoryCou
   ];
 
   return (
-    <ActionMenu label={`Filter by topic: ${label}`} className="topic-picker" trigger={
+    <ActionMenu label={`Filter by topic: ${label}`} className="filter-picker topic-picker" trigger={
       <>
-        <SlidersHorizontal className="topic-icon" size={16} aria-hidden="true" />
+        <SlidersHorizontal className="filter-icon" size={16} aria-hidden="true" />
         <span>{label}</span>
-        <ChevronDown className="topic-chevron" size={15} aria-hidden="true" />
+        <ChevronDown className="filter-chevron" size={15} aria-hidden="true" />
       </>
     }>
       {orderedTopics.map(([topic, name]) => (
         <button key={topic} type="button" aria-pressed={selectedCategory === topic} onClick={() => onSelectCategory(topic)}>
-          <span className="topic-option-label">{name}</span>
+          <span className="filter-option-label">{name}</span>
           <span className="topic-count">{categoryCounts[topic] ?? 0}</span>
-          <Check className="topic-check" size={16} aria-hidden="true" />
+          <Check className="filter-check" size={16} aria-hidden="true" />
         </button>
       ))}
     </ActionMenu>
