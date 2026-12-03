@@ -1,6 +1,6 @@
-# SereneSec — Future Development Roadmap (`FUTUREPLAN.md`)
+# SereneSec Web Roadmap
 
-> A strategic roadmap for expanding SereneSec's anti-doomscroll threat intelligence ecosystem across Android and Web with zero-cost, local-first, privacy-respecting architecture.
+This roadmap covers proposed features for the browser app. See the [web documentation](README.md) for current features and setup.
 
 ---
 
@@ -65,11 +65,10 @@
 ## Phase 3: Zero-Cost, Zero-Knowledge Cross-Device Sync (Long Term)
 
 ### 3.1 P2P Local Network / QR Code Transfer (No Servers)
-- **Objective**: Seamlessly transfer Starred articles, Saved links, custom feeds, and reading states between the Android phone and Desktop Web browser without any cloud databases or accounts.
+- **Objective**: Transfer favorites, saved articles, custom feeds, and reading states between desktop and mobile browsers over a local network.
 - **Mechanism**:
-  - Web version displays an encrypted WebRTC QR code.
-  - Android app scans the QR code with its camera.
-  - Direct peer-to-peer data channel syncs IndexedDB and Room SQLite over the local Wi-Fi network in seconds.
+  - One browser displays a pairing QR code and the second browser scans it.
+  - A WebRTC data channel transfers library data between the browsers’ IndexedDB databases.
   - Cost: **$0**. Privacy: **100% peer-to-peer**; no data ever leaves the local network.
 
 ### 3.2 Optional Encrypted Personal Cloud Backup (Google Drive / GitHub Gist / WebDAV)

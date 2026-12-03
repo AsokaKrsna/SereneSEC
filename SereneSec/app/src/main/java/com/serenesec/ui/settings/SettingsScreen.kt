@@ -237,7 +237,7 @@ fun SettingsScreen(
             
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = "Licensed under AGPL v3",
+                text = "Licensed under the MIT License",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp)

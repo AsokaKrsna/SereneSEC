@@ -7,7 +7,9 @@ The responsive web app is the supported SereneSec experience. The Android app an
 | `/` | SereneSec, cybersecurity news, advisories, and research |
 | `/ai` | SereneAI, AI news, lab updates, research, and practical guides |
 
-The masthead links switch libraries. Both routes use the same React reader, search, sorting, topic filters, and source manager. Each library stores its sources, saved articles, favorites, and reading history in its own IndexedDB database. Appearance, density, sort order, and Inbox read visibility also persist by library. Reader font settings are shared.
+The header links switch libraries. Both routes use the same React reader, search, sorting, topic filters, and source manager. Each library stores its sources, saved articles, favorites, and reading history in its own IndexedDB database. Appearance, density, sort order, and Inbox read visibility also persist by library. Reader font settings are shared.
+
+The sun-and-moon switch in the header and the `t` shortcut change appearance. The page reveal uses the browser’s View Transition API. Browsers without the API and readers who prefer reduced motion still get an immediate theme change.
 
 ## Feeds
 
@@ -27,12 +29,12 @@ The Vite development server exposes `/`, `/ai`, and the development feed proxy a
 
 ## Deployment
 
-For Netlify, connect the GitHub repository and use `web` as the base directory. The [Netlify config](netlify.toml) runs `npm run build`, publishes `dist`, routes `/api/feed` to the edge function, and serves the app on direct visits to either library. Use branch deploy settings to preview changes before publishing to production.
+Production is hosted on Netlify and tracks the GitHub repository’s `main` branch. Use `web` as the base directory. The [Netlify config](netlify.toml) runs `npm run build`, publishes `dist`, routes `/api/feed` to the edge function, and serves the app on direct visits to either library. The `serenesec-reading-refresh` branch is configured for preview deployments.
 
 The repository also includes feed handlers for Cloudflare Pages and Vercel. Set the project root to `web`, the build command to `npm run build`, and the output directory to `dist`.
 
-After deployment, open both routes directly, check the library switch and active theme, and refresh a feed to verify the edge handler.
+After deployment, check that Netlify reports the intended commit as published. Open both production routes directly, check the library and theme switches, and refresh a feed to verify the edge handler. [SereneSec](https://serenesec.netlify.app/) · [SereneAI](https://serenesec.netlify.app/ai)
 
 ## Screenshots and contributions
 
-See the [project README](../README.md) for desktop and mobile screenshots. All kinds of contributions are welcome. [Repository](https://github.com/AsokaKrsna/SereneSEC)
+See the [project README](../README.md) for desktop and mobile screenshots and contribution guidance. The web app is distributed under the [MIT License](../LICENSE).

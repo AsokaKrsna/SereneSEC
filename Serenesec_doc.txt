@@ -17,7 +17,7 @@ Platform
 
 Android (Native, Kotlin)
 
-License
+Original Android license
 
 AGPL v3 (Open Source)
 

@@ -1,6 +1,6 @@
-# Contributing to SereneSec
+# Historical Android contribution guide
 
-Thank you for your interest in contributing to SereneSec! This document provides guidelines and information for contributors.
+The Android app is obsolete. For current contribution and setup instructions, see the [project README](../README.md#contribute) and [web documentation](../web/README.md).
 
 ## Code of Conduct
 

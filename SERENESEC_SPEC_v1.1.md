@@ -13,7 +13,7 @@
 | **Project Name** | SereneSec |
 | **Internal Code** | OSR-01 |
 | **Platform** | Android (Native, Kotlin) |
-| **License** | AGPL v3 (Open Source) |
+| **Original Android license** | AGPL v3 |
 | **Distribution** | GitHub Releases, F-Droid (future) |
 | **Target Audience** | Cybersecurity students, researchers, practitioners |
 
