@@ -84,7 +84,7 @@
     {
       "id": "rekt-news",
       "name": "Rekt News",
-      "url": "https://rekt.news/feed/",
+      "url": "https://rekt.news/rss/feed.xml",
       "type": "RSS",
       "category": "BLOCKCHAIN",
       "description": "Leading DeFi exploit postmortems and smart contract hack leaderboard"
@@ -92,7 +92,7 @@
     {
       "id": "paradigm-research",
       "name": "Paradigm Research",
-      "url": "https://www.paradigm.xyz/rss.xml",
+      "url": "https://www.paradigm.xyz/rss/feed.xml",
       "type": "RSS",
       "category": "BLOCKCHAIN",
       "description": "Frontier cryptography, EVM internals and protocol security"
@@ -260,8 +260,8 @@
     {
       "id": "nist-nvd",
       "name": "NIST NVD Recent",
-      "url": "https://nvd.nist.gov/feeds/xml/cve/misc/nvd-rss.xml",
-      "type": "RSS",
+      "url": "https://services.nvd.nist.gov/rest/json/cves/2.0",
+      "type": "API",
       "category": "CVE",
       "description": "Recent CVE entries from NIST"
     },
@@ -396,7 +396,7 @@
     {
       "id": "rapid7-blog",
       "name": "Rapid7 Blog",
-      "url": "https://www.rapid7.com/blog/feed/",
+      "url": "https://www.rapid7.com/blog/rss/",
       "type": "RSS",
       "category": "DEFENSE",
       "description": "Threat intelligence and vulnerability research"

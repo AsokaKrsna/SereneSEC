@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import type { Article, Category, InboxTab, Source } from './types';
 import { db } from './db';
 import { fetchFeedXml } from './services/feedFetcher';
-import { parseFeedXml } from './services/feedParser';
+import { feedRequestUrl, parseFeedXml } from './services/feedParser';
 import { Header, LibraryNavigation, readingSections } from './components/Header';
 import { CategoryFilter } from './components/CategoryFilter';
 import { ArticleCard } from './components/ArticleCard';
@@ -98,7 +98,7 @@ export const App: React.FC = () => {
         await Promise.allSettled(
           batch.map(async (source) => {
             try {
-              const xml = await fetchFeedXml(source.url);
+              const xml = await fetchFeedXml(feedRequestUrl(source));
               const parsed = parseFeedXml(xml, source);
 
               if (parsed.length > 0) {

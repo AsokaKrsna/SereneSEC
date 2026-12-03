@@ -33,7 +33,56 @@ function cleanText(text: string): string {
     .trim();
 }
 
+export const nvdCveEndpoint = 'https://services.nvd.nist.gov/rest/json/cves/2.0';
+
+export function feedRequestUrl(source: Source): string {
+  if (source.url !== nvdCveEndpoint) return source.url;
+  const now = new Date();
+  const twoDaysAgo = new Date(now.getTime() - 48 * 60 * 60 * 1000);
+  const url = new URL(source.url);
+  url.searchParams.set('pubStartDate', twoDaysAgo.toISOString());
+  url.searchParams.set('pubEndDate', now.toISOString());
+  return url.href;
+}
+
+interface NvdResponse {
+  vulnerabilities?: {
+    cve?: {
+      id: string;
+      published: string;
+      descriptions?: { lang: string; value: string }[];
+    };
+  }[];
+}
+
+function parseNvdFeed(text: string, source: Source): Article[] {
+  const response = JSON.parse(text) as NvdResponse;
+  if (!Array.isArray(response?.vulnerabilities)) {
+    throw new Error('NVD returned an unexpected response');
+  }
+  return response.vulnerabilities.flatMap(({ cve }) => {
+    if (!cve || typeof cve.id !== 'string' || !/^CVE-\d{4}-\d{4,}$/.test(cve.id)) return [];
+    const contentUrl = `https://nvd.nist.gov/vuln/detail/${cve.id}`;
+    const summary = cve.descriptions?.find(({ lang }) => lang === 'en')?.value;
+    return [{
+      id: createHash(contentUrl + cve.id),
+      sourceId: source.id,
+      sourceName: source.name,
+      title: cve.id,
+      contentUrl,
+      summary,
+      publishedDate: parseDate(cve.published),
+      state: 'UNREAD',
+      category: source.category,
+      createdAt: Date.now(),
+      isFavorite: false,
+      isSavedForLater: false,
+    } satisfies Article];
+  });
+}
+
 export function parseFeedXml(xmlText: string, source: Source): Article[] {
+  if (source.url === nvdCveEndpoint) return parseNvdFeed(xmlText, source);
   if (!xmlText || typeof xmlText !== 'string') return [];
 
   const parser = new DOMParser();

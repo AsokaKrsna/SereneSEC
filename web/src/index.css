@@ -28,20 +28,20 @@
 
 :root.dark {
   color-scheme: dark;
-  --ground: #101c1a;
-  --surface: #162421;
-  --panel: #20302c;
-  --ink: #edf2e8;
-  --muted: #acc2b7;
-  --line: #344841;
-  --accent: #a9e3c8;
-  --accent-soft: #29463b;
-  --glass: rgb(25 41 37 / 84%);
-  --gleam: rgb(207 248 224 / 13%);
-  --hover: #243831;
-  --warning: #f1cc8e;
-  --reader-paper: #1a2622;
-  --shadow: 0 18px 50px rgb(3 12 9 / 33%);
+  --ground: #141516;
+  --surface: #1b1c1e;
+  --panel: #232427;
+  --ink: #efede9;
+  --muted: #b0afaf;
+  --line: #353639;
+  --accent: #d1c5ad;
+  --accent-soft: #2b2926;
+  --glass: rgb(27 28 30 / 94%);
+  --gleam: transparent;
+  --hover: #28292b;
+  --warning: #e2b975;
+  --reader-paper: #1b1a19;
+  --shadow: 0 16px 44px rgb(0 0 0 / 36%);
 }
 
 body {
@@ -642,4 +642,27 @@ button:disabled { opacity: .65; cursor: default; }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .masthead, .library-nav, .reader-toolbar { background: var(--surface); }
+}
+
+/* Dark reading surfaces use warm type and neutral chrome. */
+.dark .app-shell { background: var(--ground); }
+.dark .brand-mark { background: var(--surface); border: 1px solid var(--line); box-shadow: none; }
+.dark .library-nav { background: transparent; backdrop-filter: none; }
+.dark .nav-count, .dark .article-source, .dark .reader-byline strong { color: var(--muted); }
+.dark .unread-dot { color: var(--accent); }
+.dark .library-heading h1 { font-size: 3.85rem; }
+.dark .article-title { font-size: 1.73rem; font-weight: 480; }
+.dark :is(.reader-dialog, .utility-dialog)::backdrop { background: rgb(10 10 11 / 70%); }
+
+@media (min-width: 761px) {
+  .dark .library-nav { border: 0; border-radius: 0; padding: .28rem .8rem .28rem 0; }
+}
+@media (max-width: 760px) {
+  .dark .library-heading h1 { font-size: 3.25rem; }
+}
+@media (max-width: 500px) {
+  .dark .article-title { font-size: 1.51rem; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .dark :is(.reader-dialog, .utility-dialog)::backdrop { background: rgb(10 10 11 / 86%); }
 }
