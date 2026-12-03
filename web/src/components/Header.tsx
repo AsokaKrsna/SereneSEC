@@ -15,7 +15,7 @@ interface HeaderProps {
   onSync: () => void;
   onOpenSourceManager: () => void;
   theme: 'dark' | 'light';
-  onToggleTheme: () => void;
+  onToggleTheme: (control: HTMLButtonElement) => void;
   isCompact: boolean;
   onToggleCompact: () => void;
   onOpenShortcuts: () => void;
@@ -25,7 +25,8 @@ export function Header({
   isSyncing, onSync, onOpenSourceManager, theme, onToggleTheme,
   isCompact, onToggleCompact, onOpenShortcuts,
 }: HeaderProps) {
-  const ThemeIcon = theme === 'dark' ? Sun : Moon;
+  const dark = theme === 'dark';
+  const ThemeIcon = dark ? Moon : Sun;
 
   return (
     <header className="masthead">
@@ -48,9 +49,6 @@ export function Header({
             <Rss size={17} aria-hidden="true" /> <span>Sources</span>
           </button>
           <ActionMenu label="Display settings" trigger={<Settings2 size={19} aria-hidden="true" />}>
-            <button type="button" onClick={onToggleTheme}>
-              <ThemeIcon size={17} aria-hidden="true" /> {theme === 'dark' ? 'Light appearance' : 'Dark appearance'}
-            </button>
             <button type="button" onClick={onToggleCompact}>
               <LayoutList size={17} aria-hidden="true" /> {isCompact ? 'Show article previews' : 'Use compact view'}
             </button>
@@ -58,6 +56,17 @@ export function Header({
               <Keyboard size={17} aria-hidden="true" /> Keyboard shortcuts
             </button>
           </ActionMenu>
+          <button
+            type="button" className="theme-switch" role="switch" aria-label="Dark appearance" aria-checked={dark}
+            title={dark ? 'Switch to light appearance' : 'Switch to dark appearance'}
+            onClick={(event) => onToggleTheme(event.currentTarget)}
+          >
+            <span className="theme-track" aria-hidden="true">
+              <Sun size={15} />
+              <Moon size={14} />
+              <span className="theme-thumb"><ThemeIcon size={16} /></span>
+            </span>
+          </button>
           <button
             type="button" className="quiet-button refresh-button" onClick={onSync} disabled={isSyncing}
             aria-label={isSyncing ? 'Refreshing feeds' : 'Refresh feeds'} title="Refresh feeds"

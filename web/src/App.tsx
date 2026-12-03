@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef } from 'react';
+import { flushSync } from 'react-dom';
 import type { Article, Category, InboxReadMode, InboxTab, SortOption, Source } from './types';
 import { db } from './db';
 import { isAiLibrary, libraryKey } from './library';
@@ -49,6 +50,8 @@ export const App: React.FC = () => {
     if (saved === 'dark' || saved === 'light') return saved;
     return 'dark';
   });
+  const requestedTheme = useRef(theme);
+  const themeTransition = useRef<ViewTransition | null>(null);
 
   // Layout density: comfortable (cards) vs compact (list)
   const [isCompact, setIsCompact] = useState<boolean>(() => {
@@ -61,17 +64,50 @@ export const App: React.FC = () => {
   const listStart = useRef<HTMLDivElement>(null);
   const articleRefs = useRef<(HTMLElement | null)[]>([]);
 
-  // Apply theme class to root
-  useEffect(() => {
-    if (theme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
+  // Commit the palette before the browser captures the new view.
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
     localStorage.setItem(`${libraryKey}_theme`, theme);
     const ground = getComputedStyle(document.documentElement).getPropertyValue('--ground').trim();
     if (ground) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', ground);
   }, [theme]);
+
+  const toggleTheme = useCallback((control?: HTMLButtonElement) => {
+    requestedTheme.current = requestedTheme.current === 'dark' ? 'light' : 'dark';
+    if (themeTransition.current) {
+      themeTransition.current.skipTransition();
+      setTheme(requestedTheme.current);
+      return;
+    }
+    if (!document.startViewTransition || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      setTheme(requestedTheme.current);
+      return;
+    }
+
+    const bounds = control?.getBoundingClientRect();
+    const { clientWidth, clientHeight } = document.documentElement;
+    const x = bounds ? bounds.left + bounds.width / 2 : clientWidth / 2;
+    const y = bounds ? bounds.top + bounds.height / 2 : clientHeight / 2;
+    const radius = Math.hypot(Math.max(x, clientWidth - x), Math.max(y, clientHeight - y));
+    const root = document.documentElement;
+    root.style.setProperty('--theme-origin', `${x}px ${y}px`);
+    root.style.setProperty('--theme-radius', `${Math.ceil(radius)}px`);
+    root.dataset.themeReveal = '';
+
+    const transition = document.startViewTransition(() => {
+      flushSync(() => setTheme(requestedTheme.current));
+    });
+    themeTransition.current = transition;
+    // A second tap may cancel the capture before it is ready.
+    void transition.ready.catch(() => {});
+    const clearReveal = () => {
+      themeTransition.current = null;
+      delete root.dataset.themeReveal;
+      root.style.removeProperty('--theme-origin');
+      root.style.removeProperty('--theme-radius');
+    };
+    void transition.finished.then(clearReveal, clearReveal);
+  }, []);
 
   // Persist compact mode
   useEffect(() => {
@@ -442,7 +478,7 @@ export const App: React.FC = () => {
           handleArchive(filteredArticles[focusedIndex]);
         }
       } else if (e.key === 't') {
-        setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+        if (!e.repeat) toggleTheme();
       } else if (e.key === 'v') {
         setIsCompact((prev) => !prev);
       } else if (e.key === '?') {
@@ -460,6 +496,7 @@ export const App: React.FC = () => {
     selectedArticle,
     isSourceManagerOpen,
     isShortcutsOpen,
+    toggleTheme,
   ]);
 
   const lastRefresh = sources.reduce((latest, source) => Math.max(latest, source.lastSuccessTime || 0), 0);
@@ -481,7 +518,7 @@ export const App: React.FC = () => {
         onSync={syncFeeds}
         onOpenSourceManager={() => setIsSourceManagerOpen(true)}
         theme={theme}
-        onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+        onToggleTheme={toggleTheme}
         isCompact={isCompact}
         onToggleCompact={() => setIsCompact((prev) => !prev)}
         onOpenShortcuts={() => setIsShortcutsOpen(true)}
