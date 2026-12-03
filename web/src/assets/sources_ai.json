@@ -1,38 +1,245 @@
 {
   "sources": [
     {
+      "id": "editorial-openai",
+      "name": "OpenAI News",
+      "url": "https://openai.com/news/rss.xml",
+      "type": "RSS",
+      "category": "MODELS",
+      "description": "Official model announcements, product updates, and research.",
+      "enabledByDefault": true
+    },
+    {
+      "id": "editorial-anthropic",
+      "name": "Anthropic News",
+      "url": "https://www.anthropic.com/rss.xml",
+      "type": "RSS",
+      "category": "MODELS",
+      "description": "Claude announcements and Anthropic research updates.",
+      "enabledByDefault": true
+    },
+    {
+      "id": "editorial-deepmind",
+      "name": "Google DeepMind",
+      "url": "https://deepmind.google/blog/rss.xml",
+      "type": "RSS",
+      "category": "RESEARCH",
+      "description": "Research results and explanations from Google DeepMind.",
+      "enabledByDefault": true
+    },
+    {
+      "id": "editorial-huggingface",
+      "name": "Hugging Face Blog",
+      "url": "https://huggingface.co/blog/feed.xml",
+      "type": "RSS",
+      "category": "TOOLS",
+      "description": "Open models, datasets, demos, and hands-on guides.",
+      "enabledByDefault": true
+    },
+    {
+      "id": "editorial-the-batch",
+      "name": "The Batch",
+      "url": "https://www.deeplearning.ai/the-batch/rss/",
+      "type": "RSS",
+      "category": "NEWS",
+      "description": "A weekly guide to important AI developments.",
+      "enabledByDefault": true
+    },
+    {
+      "id": "editorial-mit-tech-review",
+      "name": "MIT Technology Review · AI",
+      "url": "https://www.technologyreview.com/topic/artificial-intelligence/feed",
+      "type": "RSS",
+      "category": "NEWS",
+      "description": "Independent reporting on research and its impact.",
+      "enabledByDefault": true
+    },
+    {
+      "id": "editorial-verge-ai",
+      "name": "The Verge · AI",
+      "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
+      "type": "RSS",
+      "category": "NEWS",
+      "description": "Product news and independent reporting on AI companies.",
+      "enabledByDefault": false
+    },
+    {
+      "id": "editorial-wired-ai",
+      "name": "WIRED · AI",
+      "url": "https://www.wired.com/feed/tag/ai/latest/rss",
+      "type": "RSS",
+      "category": "NEWS",
+      "description": "Reporting on AI’s impact, adoption, and governance.",
+      "enabledByDefault": false
+    },
+    {
+      "id": "editorial-techcrunch-ai",
+      "name": "TechCrunch · AI",
+      "url": "https://techcrunch.com/category/artificial-intelligence/feed/",
+      "type": "RSS",
+      "category": "NEWS",
+      "description": "Industry news, funding, and emerging AI products.",
+      "enabledByDefault": false
+    },
+    {
+      "id": "editorial-venturebeat-ai",
+      "name": "VentureBeat · AI",
+      "url": "https://venturebeat.com/category/ai/feed/",
+      "type": "RSS",
+      "category": "NEWS",
+      "description": "Enterprise deployments and AI industry news.",
+      "enabledByDefault": false
+    },
+    {
+      "id": "editorial-simon-willison",
+      "name": "Simon Willison’s Weblog",
+      "url": "https://simonwillison.net/atom/entries/",
+      "type": "ATOM",
+      "category": "LEARNING",
+      "description": "Hands-on experiments, examples, and clear explanations of language models.",
+      "enabledByDefault": true
+    },
+    {
+      "id": "editorial-one-useful-thing",
+      "name": "One Useful Thing",
+      "url": "https://www.oneusefulthing.org/feed",
+      "type": "RSS",
+      "category": "LEARNING",
+      "description": "Practical guidance on using AI in learning and everyday work.",
+      "enabledByDefault": true
+    },
+    {
+      "id": "editorial-latent-space",
+      "name": "Latent Space",
+      "url": "https://www.latent.space/feed",
+      "type": "RSS",
+      "category": "TOOLS",
+      "description": "Developer interviews and explanations of how AI products are built.",
+      "enabledByDefault": true
+    },
+    {
+      "id": "editorial-eugene-yan",
+      "name": "Eugene Yan",
+      "url": "https://eugeneyan.com/feed.xml",
+      "type": "RSS",
+      "category": "LEARNING",
+      "description": "Patterns and case studies for machine learning and AI systems.",
+      "enabledByDefault": false
+    },
+    {
+      "id": "editorial-fastai",
+      "name": "fast.ai",
+      "url": "https://www.fast.ai/index.xml",
+      "type": "RSS",
+      "category": "LEARNING",
+      "description": "Accessible deep-learning tutorials and essays.",
+      "enabledByDefault": false
+    },
+    {
+      "id": "editorial-hamel",
+      "name": "Hamel Husain",
+      "url": "https://hamel.dev/index.xml",
+      "type": "RSS",
+      "category": "SAFETY",
+      "description": "Practical advice on evaluating and improving model applications.",
+      "enabledByDefault": true
+    },
+    {
+      "id": "editorial-interconnects",
+      "name": "Interconnects",
+      "url": "https://www.interconnects.ai/feed",
+      "type": "RSS",
+      "category": "RESEARCH",
+      "description": "Analysis of open models, training, and research developments.",
+      "enabledByDefault": false
+    },
+    {
+      "id": "editorial-ahead-of-ai",
+      "name": "Ahead of AI",
+      "url": "https://magazine.sebastianraschka.com/feed",
+      "type": "RSS",
+      "category": "RESEARCH",
+      "description": "Readable breakdowns of machine learning and language model research.",
+      "enabledByDefault": true
+    },
+    {
+      "id": "editorial-import-ai",
+      "name": "Import AI",
+      "url": "https://importai.substack.com/feed",
+      "type": "RSS",
+      "category": "RESEARCH",
+      "description": "Research roundups with commentary on policy and safety.",
+      "enabledByDefault": false
+    },
+    {
+      "id": "editorial-ai-snake-oil",
+      "name": "AI Snake Oil",
+      "url": "https://www.aisnakeoil.com/feed",
+      "type": "RSS",
+      "category": "SAFETY",
+      "description": "Evidence-based reporting on AI claims and evaluation.",
+      "enabledByDefault": true
+    },
+    {
+      "id": "editorial-tech-policy-press",
+      "name": "Tech Policy Press",
+      "url": "https://www.techpolicy.press/rss/",
+      "type": "RSS",
+      "category": "POLICY",
+      "description": "Analysis of technology policy, governance, and public impact.",
+      "enabledByDefault": false
+    },
+    {
+      "id": "editorial-arxiv-ai",
+      "name": "arXiv · Artificial Intelligence",
+      "url": "https://rss.arxiv.org/rss/cs.AI",
+      "type": "RSS",
+      "category": "RESEARCH",
+      "description": "New AI preprints for readers who want the full research stream.",
+      "enabledByDefault": false
+    },
+    {
+      "id": "editorial-arxiv-ml",
+      "name": "arXiv · Machine Learning",
+      "url": "https://rss.arxiv.org/rss/cs.LG",
+      "type": "RSS",
+      "category": "RESEARCH",
+      "description": "New machine learning preprints.",
+      "enabledByDefault": false
+    },
+    {
       "id": "ai-openai-openai-python",
       "name": "OpenAI Python SDK",
       "url": "https://github.com/openai/openai-python/releases.atom",
       "type": "GITHUB",
-      "category": "MODELS",
+      "category": "RELEASES",
       "description": "OpenAI API releases and SDK changes",
-      "enabledByDefault": true
+      "enabledByDefault": false
     },
     {
       "id": "ai-anthropics-anthropic-sdk-python",
       "name": "Anthropic Python SDK",
       "url": "https://github.com/anthropics/anthropic-sdk-python/releases.atom",
       "type": "GITHUB",
-      "category": "MODELS",
+      "category": "RELEASES",
       "description": "Claude API releases and SDK changes",
-      "enabledByDefault": true
+      "enabledByDefault": false
     },
     {
       "id": "ai-googleapis-python-genai",
       "name": "Google Gen AI SDK",
       "url": "https://github.com/googleapis/python-genai/releases.atom",
       "type": "GITHUB",
-      "category": "MODELS",
+      "category": "RELEASES",
       "description": "Gemini and Vertex AI SDK releases",
-      "enabledByDefault": true
+      "enabledByDefault": false
     },
     {
       "id": "ai-mistralai-client-python",
       "name": "Mistral AI SDK",
       "url": "https://github.com/mistralai/client-python/releases.atom",
       "type": "GITHUB",
-      "category": "MODELS",
+      "category": "RELEASES",
       "description": "Mistral API updates and Python examples",
       "enabledByDefault": false
     },
@@ -41,7 +248,7 @@
       "name": "Cohere Python SDK",
       "url": "https://github.com/cohere-ai/cohere-python/releases.atom",
       "type": "GITHUB",
-      "category": "MODELS",
+      "category": "RELEASES",
       "description": "Cohere generation, retrieval, and reranking updates",
       "enabledByDefault": false
     },
@@ -50,16 +257,16 @@
       "name": "Hugging Face Transformers",
       "url": "https://github.com/huggingface/transformers/releases.atom",
       "type": "GITHUB",
-      "category": "MODELS",
+      "category": "RELEASES",
       "description": "Model integrations and inference support",
-      "enabledByDefault": true
+      "enabledByDefault": false
     },
     {
       "id": "ai-huggingface-huggingface_hub",
       "name": "Hugging Face Hub",
       "url": "https://github.com/huggingface/huggingface_hub/releases.atom",
       "type": "GITHUB",
-      "category": "MODELS",
+      "category": "RELEASES",
       "description": "Publishing, discovery, and serving tools",
       "enabledByDefault": false
     },
@@ -68,16 +275,16 @@
       "name": "Hugging Face Diffusers",
       "url": "https://github.com/huggingface/diffusers/releases.atom",
       "type": "GITHUB",
-      "category": "MODELS",
+      "category": "RELEASES",
       "description": "Open image, video, and audio generation models",
-      "enabledByDefault": true
+      "enabledByDefault": false
     },
     {
       "id": "ai-ml-explore-mlx-lm",
       "name": "Apple MLX LM",
       "url": "https://github.com/ml-explore/mlx-lm/releases.atom",
       "type": "GITHUB",
-      "category": "MODELS",
+      "category": "RELEASES",
       "description": "Local language models on Apple silicon",
       "enabledByDefault": false
     },
@@ -86,16 +293,16 @@
       "name": "Ollama",
       "url": "https://github.com/ollama/ollama/releases.atom",
       "type": "GITHUB",
-      "category": "MODELS",
+      "category": "RELEASES",
       "description": "Run open models on a personal computer",
-      "enabledByDefault": true
+      "enabledByDefault": false
     },
     {
       "id": "ai-ggml-org-llama.cpp",
       "name": "llama.cpp",
       "url": "https://github.com/ggml-org/llama.cpp/releases.atom",
       "type": "GITHUB",
-      "category": "MODELS",
+      "category": "RELEASES",
       "description": "Efficient local model inference",
       "enabledByDefault": false
     },
@@ -104,7 +311,7 @@
       "name": "vLLM",
       "url": "https://github.com/vllm-project/vllm/releases.atom",
       "type": "GITHUB",
-      "category": "MODELS",
+      "category": "RELEASES",
       "description": "High-throughput model serving",
       "enabledByDefault": false
     },
@@ -113,7 +320,7 @@
       "name": "SGLang",
       "url": "https://github.com/sgl-project/sglang/releases.atom",
       "type": "GITHUB",
-      "category": "MODELS",
+      "category": "RELEASES",
       "description": "Serving and constrained generation",
       "enabledByDefault": false
     },
@@ -122,7 +329,7 @@
       "name": "NVIDIA TensorRT-LLM",
       "url": "https://github.com/NVIDIA/TensorRT-LLM/releases.atom",
       "type": "GITHUB",
-      "category": "MODELS",
+      "category": "RELEASES",
       "description": "GPU inference and model support",
       "enabledByDefault": false
     },
@@ -131,7 +338,7 @@
       "name": "Hugging Face LeRobot",
       "url": "https://github.com/huggingface/lerobot/releases.atom",
       "type": "GITHUB",
-      "category": "RESEARCH",
+      "category": "RELEASES",
       "description": "Open robotics datasets and models",
       "enabledByDefault": false
     },
@@ -140,7 +347,7 @@
       "name": "JAX",
       "url": "https://github.com/jax-ml/jax/releases.atom",
       "type": "GITHUB",
-      "category": "RESEARCH",
+      "category": "RELEASES",
       "description": "Accelerated numerical computing research",
       "enabledByDefault": false
     },
@@ -149,7 +356,7 @@
       "name": "Keras",
       "url": "https://github.com/keras-team/keras/releases.atom",
       "type": "GITHUB",
-      "category": "RESEARCH",
+      "category": "RELEASES",
       "description": "Deep learning models and training APIs",
       "enabledByDefault": false
     },
@@ -158,7 +365,7 @@
       "name": "Hugging Face PEFT",
       "url": "https://github.com/huggingface/peft/releases.atom",
       "type": "GITHUB",
-      "category": "RESEARCH",
+      "category": "RELEASES",
       "description": "Parameter-efficient fine-tuning methods",
       "enabledByDefault": false
     },
@@ -167,7 +374,7 @@
       "name": "Hugging Face TRL",
       "url": "https://github.com/huggingface/trl/releases.atom",
       "type": "GITHUB",
-      "category": "RESEARCH",
+      "category": "RELEASES",
       "description": "Post-training and alignment techniques",
       "enabledByDefault": false
     },
@@ -176,7 +383,7 @@
       "name": "Hugging Face Accelerate",
       "url": "https://github.com/huggingface/accelerate/releases.atom",
       "type": "GITHUB",
-      "category": "RESEARCH",
+      "category": "RELEASES",
       "description": "Distributed training and inference",
       "enabledByDefault": false
     },
@@ -185,7 +392,7 @@
       "name": "Microsoft DeepSpeed",
       "url": "https://github.com/deepspeedai/DeepSpeed/releases.atom",
       "type": "GITHUB",
-      "category": "RESEARCH",
+      "category": "RELEASES",
       "description": "Distributed training and optimization",
       "enabledByDefault": false
     },
@@ -194,7 +401,7 @@
       "name": "Hugging Face Datasets",
       "url": "https://github.com/huggingface/datasets/releases.atom",
       "type": "GITHUB",
-      "category": "RESEARCH",
+      "category": "RELEASES",
       "description": "Open datasets and evaluation data pipelines",
       "enabledByDefault": false
     },
@@ -203,25 +410,25 @@
       "name": "EleutherAI Evaluation Harness",
       "url": "https://github.com/EleutherAI/lm-evaluation-harness/releases.atom",
       "type": "GITHUB",
-      "category": "RESEARCH",
+      "category": "RELEASES",
       "description": "Reproducible model evaluation",
-      "enabledByDefault": true
+      "enabledByDefault": false
     },
     {
       "id": "ai-stanfordnlp-dspy",
       "name": "Stanford DSPy",
       "url": "https://github.com/stanfordnlp/dspy/releases.atom",
       "type": "GITHUB",
-      "category": "RESEARCH",
+      "category": "RELEASES",
       "description": "Programming and optimizing language model workflows",
-      "enabledByDefault": true
+      "enabledByDefault": false
     },
     {
       "id": "ai-stanford-crfm-helm",
       "name": "Stanford HELM",
       "url": "https://github.com/stanford-crfm/helm/releases.atom",
       "type": "GITHUB",
-      "category": "RESEARCH",
+      "category": "RELEASES",
       "description": "Transparent multi-metric model evaluation",
       "enabledByDefault": false
     },
@@ -230,7 +437,7 @@
       "name": "Lightning LitGPT",
       "url": "https://github.com/Lightning-AI/litgpt/releases.atom",
       "type": "GITHUB",
-      "category": "RESEARCH",
+      "category": "RELEASES",
       "description": "Open model training and fine-tuning",
       "enabledByDefault": false
     },
@@ -239,7 +446,7 @@
       "name": "Hugging Face Safetensors",
       "url": "https://github.com/safetensors/safetensors/releases.atom",
       "type": "GITHUB",
-      "category": "RESEARCH",
+      "category": "RELEASES",
       "description": "Safe tensor serialization for open models",
       "enabledByDefault": false
     },
@@ -248,7 +455,7 @@
       "name": "LangChain",
       "url": "https://github.com/langchain-ai/langchain/releases.atom",
       "type": "GITHUB",
-      "category": "TOOLS",
+      "category": "RELEASES",
       "description": "Build model-powered applications",
       "enabledByDefault": false
     },
@@ -257,7 +464,7 @@
       "name": "LangGraph",
       "url": "https://github.com/langchain-ai/langgraph/releases.atom",
       "type": "GITHUB",
-      "category": "TOOLS",
+      "category": "RELEASES",
       "description": "Stateful AI workflows",
       "enabledByDefault": false
     },
@@ -266,7 +473,7 @@
       "name": "LlamaIndex",
       "url": "https://github.com/run-llama/llama_index/releases.atom",
       "type": "GITHUB",
-      "category": "TOOLS",
+      "category": "RELEASES",
       "description": "Data connectors and retrieval applications",
       "enabledByDefault": false
     },
@@ -275,7 +482,7 @@
       "name": "Haystack",
       "url": "https://github.com/deepset-ai/haystack/releases.atom",
       "type": "GITHUB",
-      "category": "TOOLS",
+      "category": "RELEASES",
       "description": "Composable retrieval and search pipelines",
       "enabledByDefault": false
     },
@@ -284,7 +491,7 @@
       "name": "Semantic Kernel",
       "url": "https://github.com/microsoft/semantic-kernel/releases.atom",
       "type": "GITHUB",
-      "category": "TOOLS",
+      "category": "RELEASES",
       "description": "Microsoft framework for integrating models",
       "enabledByDefault": false
     },
@@ -293,7 +500,7 @@
       "name": "Pydantic AI",
       "url": "https://github.com/pydantic/pydantic-ai/releases.atom",
       "type": "GITHUB",
-      "category": "TOOLS",
+      "category": "RELEASES",
       "description": "Typed Python model integrations",
       "enabledByDefault": false
     },
@@ -302,7 +509,7 @@
       "name": "OpenAI Agents SDK",
       "url": "https://github.com/openai/openai-agents-python/releases.atom",
       "type": "GITHUB",
-      "category": "TOOLS",
+      "category": "RELEASES",
       "description": "OpenAI agent framework releases",
       "enabledByDefault": false
     },
@@ -311,7 +518,7 @@
       "name": "Google Agent Development Kit",
       "url": "https://github.com/google/adk-python/releases.atom",
       "type": "GITHUB",
-      "category": "TOOLS",
+      "category": "RELEASES",
       "description": "Google developer framework for agents",
       "enabledByDefault": false
     },
@@ -320,7 +527,7 @@
       "name": "LiteLLM",
       "url": "https://github.com/BerriAI/litellm/releases.atom",
       "type": "GITHUB",
-      "category": "TOOLS",
+      "category": "RELEASES",
       "description": "Open model API routing and cost controls",
       "enabledByDefault": false
     },
@@ -329,7 +536,7 @@
       "name": "Vercel AI SDK",
       "url": "https://github.com/vercel/ai/releases.atom",
       "type": "GITHUB",
-      "category": "TOOLS",
+      "category": "RELEASES",
       "description": "Build streaming AI interfaces",
       "enabledByDefault": false
     },
@@ -338,25 +545,25 @@
       "name": "Open WebUI",
       "url": "https://github.com/open-webui/open-webui/releases.atom",
       "type": "GITHUB",
-      "category": "TOOLS",
+      "category": "RELEASES",
       "description": "Self-hosted interface for local models",
-      "enabledByDefault": true
+      "enabledByDefault": false
     },
     {
       "id": "ai-gradio-app-gradio",
       "name": "Hugging Face Gradio",
       "url": "https://github.com/gradio-app/gradio/releases.atom",
       "type": "GITHUB",
-      "category": "TOOLS",
+      "category": "RELEASES",
       "description": "Turn AI code into browser demos",
-      "enabledByDefault": true
+      "enabledByDefault": false
     },
     {
       "id": "ai-streamlit-streamlit",
       "name": "Streamlit",
       "url": "https://github.com/streamlit/streamlit/releases.atom",
       "type": "GITHUB",
-      "category": "TOOLS",
+      "category": "RELEASES",
       "description": "Build and share interactive data apps",
       "enabledByDefault": false
     },
@@ -365,7 +572,7 @@
       "name": "Marimo",
       "url": "https://github.com/marimo-team/marimo/releases.atom",
       "type": "GITHUB",
-      "category": "TOOLS",
+      "category": "RELEASES",
       "description": "Reactive notebooks and AI experimentation",
       "enabledByDefault": false
     },
@@ -374,7 +581,7 @@
       "name": "Chroma",
       "url": "https://github.com/chroma-core/chroma/releases.atom",
       "type": "GITHUB",
-      "category": "TOOLS",
+      "category": "RELEASES",
       "description": "Open-source retrieval database",
       "enabledByDefault": false
     },
@@ -383,25 +590,25 @@
       "name": "Simon Willison’s LLM",
       "url": "https://github.com/simonw/llm/releases.atom",
       "type": "GITHUB",
-      "category": "LEARNING",
+      "category": "RELEASES",
       "description": "Command-line tools for exploring language models",
-      "enabledByDefault": true
+      "enabledByDefault": false
     },
     {
       "id": "ai-aider-ai-aider",
       "name": "Aider",
       "url": "https://github.com/Aider-AI/aider/releases.atom",
       "type": "GITHUB",
-      "category": "LEARNING",
+      "category": "RELEASES",
       "description": "AI-assisted coding with Git",
-      "enabledByDefault": true
+      "enabledByDefault": false
     },
     {
       "id": "ai-continuedev-continue",
       "name": "Continue",
       "url": "https://github.com/continuedev/continue/releases.atom",
       "type": "GITHUB",
-      "category": "LEARNING",
+      "category": "RELEASES",
       "description": "Open IDE tools for AI-assisted coding",
       "enabledByDefault": false
     },
@@ -410,7 +617,7 @@
       "name": "Cline",
       "url": "https://github.com/cline/cline/releases.atom",
       "type": "GITHUB",
-      "category": "LEARNING",
+      "category": "RELEASES",
       "description": "AI development workflows in editors",
       "enabledByDefault": false
     },
@@ -419,7 +626,7 @@
       "name": "OpenHands",
       "url": "https://github.com/OpenHands/OpenHands/releases.atom",
       "type": "GITHUB",
-      "category": "LEARNING",
+      "category": "RELEASES",
       "description": "Open-source software development assistance",
       "enabledByDefault": false
     },
@@ -428,7 +635,7 @@
       "name": "Open Interpreter",
       "url": "https://github.com/openinterpreter/openinterpreter/releases.atom",
       "type": "GITHUB",
-      "category": "LEARNING",
+      "category": "RELEASES",
       "description": "Experiment with local natural-language tooling",
       "enabledByDefault": false
     },
@@ -437,7 +644,7 @@
       "name": "JupyterLab",
       "url": "https://github.com/jupyterlab/jupyterlab/releases.atom",
       "type": "GITHUB",
-      "category": "LEARNING",
+      "category": "RELEASES",
       "description": "Notebooks for experiments and coursework",
       "enabledByDefault": false
     },
@@ -446,16 +653,16 @@
       "name": "Hugging Face Smolagents",
       "url": "https://github.com/huggingface/smolagents/releases.atom",
       "type": "GITHUB",
-      "category": "LEARNING",
+      "category": "RELEASES",
       "description": "Small Python examples for building agent workflows",
-      "enabledByDefault": true
+      "enabledByDefault": false
     },
     {
       "id": "ai-567-labs-instructor",
       "name": "Instructor",
       "url": "https://github.com/567-labs/instructor/releases.atom",
       "type": "GITHUB",
-      "category": "LEARNING",
+      "category": "RELEASES",
       "description": "Hands-on structured output in Python",
       "enabledByDefault": false
     },
@@ -464,7 +671,7 @@
       "name": "Axolotl",
       "url": "https://github.com/axolotl-ai-cloud/axolotl/releases.atom",
       "type": "GITHUB",
-      "category": "LEARNING",
+      "category": "RELEASES",
       "description": "Practical fine-tuning recipes",
       "enabledByDefault": false
     },
@@ -473,7 +680,7 @@
       "name": "LLaMA Factory",
       "url": "https://github.com/hiyouga/LlamaFactory/releases.atom",
       "type": "GITHUB",
-      "category": "LEARNING",
+      "category": "RELEASES",
       "description": "Fine-tune open models with a unified interface",
       "enabledByDefault": false
     },
@@ -482,7 +689,7 @@
       "name": "Unsloth",
       "url": "https://github.com/unslothai/unsloth/releases.atom",
       "type": "GITHUB",
-      "category": "LEARNING",
+      "category": "RELEASES",
       "description": "Accessible model fine-tuning workflows",
       "enabledByDefault": false
     },
@@ -491,16 +698,16 @@
       "name": "Dify",
       "url": "https://github.com/langgenius/dify/releases.atom",
       "type": "GITHUB",
-      "category": "LEARNING",
+      "category": "RELEASES",
       "description": "Build and test AI workflows visually",
-      "enabledByDefault": true
+      "enabledByDefault": false
     },
     {
       "id": "ai-huggingface-evaluate",
       "name": "Hugging Face Evaluate",
       "url": "https://github.com/huggingface/evaluate/releases.atom",
       "type": "GITHUB",
-      "category": "SAFETY",
+      "category": "RELEASES",
       "description": "Reusable model evaluation metrics",
       "enabledByDefault": false
     },
@@ -509,16 +716,16 @@
       "name": "Inspect AI",
       "url": "https://github.com/UKGovernmentBEIS/inspect_ai/releases.atom",
       "type": "GITHUB",
-      "category": "SAFETY",
+      "category": "RELEASES",
       "description": "Structured evaluation of language models",
-      "enabledByDefault": true
+      "enabledByDefault": false
     },
     {
       "id": "ai-guardrails-ai-guardrails",
       "name": "Guardrails AI",
       "url": "https://github.com/guardrails-ai/guardrails/releases.atom",
       "type": "GITHUB",
-      "category": "SAFETY",
+      "category": "RELEASES",
       "description": "Validate outputs from language models",
       "enabledByDefault": false
     },
@@ -527,7 +734,7 @@
       "name": "Promptfoo",
       "url": "https://github.com/promptfoo/promptfoo/releases.atom",
       "type": "GITHUB",
-      "category": "SAFETY",
+      "category": "RELEASES",
       "description": "Regression tests for model prompts and responses",
       "enabledByDefault": false
     },
@@ -536,7 +743,7 @@
       "name": "DeepEval",
       "url": "https://github.com/confident-ai/deepeval/releases.atom",
       "type": "GITHUB",
-      "category": "SAFETY",
+      "category": "RELEASES",
       "description": "Evaluate language model applications",
       "enabledByDefault": false
     },
@@ -545,16 +752,16 @@
       "name": "Ragas",
       "url": "https://github.com/vibrantlabsai/ragas/releases.atom",
       "type": "GITHUB",
-      "category": "SAFETY",
+      "category": "RELEASES",
       "description": "Measure retrieval quality and groundedness",
-      "enabledByDefault": true
+      "enabledByDefault": false
     },
     {
       "id": "ai-arize-ai-phoenix",
       "name": "Arize Phoenix",
       "url": "https://github.com/Arize-ai/phoenix/releases.atom",
       "type": "GITHUB",
-      "category": "SAFETY",
+      "category": "RELEASES",
       "description": "Model tracing and evaluation",
       "enabledByDefault": false
     },
@@ -563,7 +770,7 @@
       "name": "Langfuse",
       "url": "https://github.com/langfuse/langfuse/releases.atom",
       "type": "GITHUB",
-      "category": "SAFETY",
+      "category": "RELEASES",
       "description": "Open tracing and evaluation for model applications",
       "enabledByDefault": false
     },
@@ -572,7 +779,7 @@
       "name": "Fairlearn",
       "url": "https://github.com/fairlearn/fairlearn/releases.atom",
       "type": "GITHUB",
-      "category": "SAFETY",
+      "category": "RELEASES",
       "description": "Assess and improve model fairness",
       "enabledByDefault": false
     }

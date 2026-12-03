@@ -5,14 +5,14 @@ The responsive web app is the supported SereneSec experience. The Android app an
 | Route | Library |
 | --- | --- |
 | `/` | SereneSec, cybersecurity news, advisories, and research |
-| `/ai` | SereneAI, AI project releases, developer workflows, and research tools |
+| `/ai` | SereneAI, AI news, lab updates, research, and practical guides |
 
 The masthead links switch libraries. Both routes use the same React reader, search, sorting, topic filters, and source manager. Each library stores its sources, saved articles, favorites, and reading history in its own IndexedDB database. Appearance, density, sort order, and Inbox read visibility also persist by library. Reader font settings are shared.
 
 ## Feeds
 
 - SereneSec’s defaults live in [sources_default.json](src/assets/sources_default.json).
-- SereneAI’s catalog lives in [sources_ai.json](src/assets/sources_ai.json). It contains 64 official GitHub Atom release feeds across Models, Research, Tools, Learning, and Evaluation & safety. Sixteen are enabled on a new install. Enable more or add publisher feeds in **Sources**.
+- SereneAI’s catalog lives in [sources_ai.json](src/assets/sources_ai.json). Open **Sources → Publications** for 23 editorial, research, and policy feeds. Twelve of these feeds are enabled on a new install. **Sources → Release notes** lists 64 optional GitHub Atom feeds. Existing libraries keep saved articles and custom subscriptions, and items from the original default release feeds move into Archive.
 - With the development server running on port 3000, run `python3 scripts/check-ai-feeds.py` from `web` to verify that each configured AI feed responds and returns entries. Use a stable ID, a brief description, and an appropriate topic. Keep high-volume sources optional by default.
 - Use **Sources → Import / export** to move subscriptions with OPML. Restoring defaults keeps custom subscriptions.
 

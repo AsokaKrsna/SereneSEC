@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import type { Article, Category, InboxReadMode, InboxTab, SortOption, Source } from './types';
 import { db } from './db';
-import { libraryKey, repositoryUrl } from './library';
+import { isAiLibrary, libraryKey } from './library';
 import { fetchFeedXml } from './services/feedFetcher';
 import { feedRequestUrl, parseFeedXml } from './services/feedParser';
 import { Header, LibraryNavigation, readingSections } from './components/Header';
@@ -12,7 +12,7 @@ import { ReaderModal } from './components/ReaderModal';
 import { SourceManagerModal } from './components/SourceManagerModal';
 import { ShortcutsModal } from './components/ShortcutsModal';
 import { EmptyState } from './components/EmptyState';
-import { AlertCircle, ArrowUpRight, CheckCheck, ChevronLeft, ChevronRight, LayoutGrid, List, Search, X } from 'lucide-react';
+import { AlertCircle, CheckCheck, ChevronLeft, ChevronRight, LayoutGrid, List, Search, X } from 'lucide-react';
 
 const pageSize = 48;
 const sortStorageKey = `${libraryKey}_sort`;
@@ -205,7 +205,9 @@ export const App: React.FC = () => {
 
       await reloadSources();
       const existingArticles = await db.articles.count();
-      if (existingArticles === 0) {
+      const hasNewEditorialFeeds = isAiLibrary && allSrcs.some((source) => source.isBuiltIn
+        && source.isEnabled && source.category !== 'RELEASES' && !source.lastSuccessTime && !source.lastErrorTime);
+      if (existingArticles === 0 || hasNewEditorialFeeds) {
         // Initial sync on first launch
         await syncFeeds();
       } else {
@@ -576,12 +578,6 @@ export const App: React.FC = () => {
             </nav>
           )}
         </main>
-        <footer className="library-contribute">
-          <a href={repositoryUrl} className="quiet-button">
-            Contribute <ArrowUpRight size={16} aria-hidden="true" />
-          </a>
-          <p>All kinds of contributions are welcome.</p>
-        </footer>
       </div>
 
       {selectedArticle && (

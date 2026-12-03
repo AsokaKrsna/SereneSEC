@@ -213,5 +213,9 @@ export function parseFeedXml(xmlText: string, source: Source): Article[] {
     return articles;
   }
 
+  const root = doc.documentElement?.localName?.toLowerCase();
+  if (root !== 'rss' && root !== 'feed' && root !== 'rdf' && !doc.querySelector('rss, feed')) {
+    throw new Error('Source did not return RSS or Atom');
+  }
   return articles;
 }

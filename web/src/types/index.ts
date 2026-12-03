@@ -4,6 +4,8 @@ export type Category =
   | 'NEWS'
   | 'TOOLS'
   | 'MODELS'
+  | 'POLICY'
+  | 'RELEASES'
   | 'SAFETY'
   | 'CVE'
   | 'RESEARCH'

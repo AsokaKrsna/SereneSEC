@@ -12,7 +12,7 @@ export const repositoryUrl = 'https://github.com/AsokaKrsna/SereneSEC';
 
 export const builtInSources = (isAiLibrary ? aiCatalog.sources : securityCatalog.sources) as BuiltInSource[];
 
-const aiCategories: Category[] = ['MODELS', 'RESEARCH', 'TOOLS', 'LEARNING', 'SAFETY', 'NEWS'];
+const aiCategories: Category[] = ['MODELS', 'RESEARCH', 'TOOLS', 'LEARNING', 'SAFETY', 'NEWS', 'POLICY', 'RELEASES'];
 const securityCategories: Category[] = [
   'NEWS', 'BLOCKCHAIN', 'CVE', 'THREAT_INTEL', 'RESEARCH', 'TOOLS', 'MALWARE',
   'EXPLOITS', 'GOV_ADVISORY', 'WRITEUPS', 'CLOUD', 'DEFENSE', 'TRADECRAFT',

@@ -9,6 +9,26 @@ const retiredUrls: Record<string, string> = {
   'nist-nvd': 'https://nvd.nist.gov/feeds/xml/cve/misc/nvd-rss.xml',
 };
 
+// Built-in releases that the first SereneAI catalog enabled automatically.
+const formerDefaultReleases = new Set([
+  'ai-openai-openai-python',
+  'ai-anthropics-anthropic-sdk-python',
+  'ai-googleapis-python-genai',
+  'ai-huggingface-transformers',
+  'ai-huggingface-diffusers',
+  'ai-ollama-ollama',
+  'ai-eleutherai-lm-evaluation-harness',
+  'ai-stanfordnlp-dspy',
+  'ai-open-webui-open-webui',
+  'ai-gradio-app-gradio',
+  'ai-simonw-llm',
+  'ai-aider-ai-aider',
+  'ai-huggingface-smolagents',
+  'ai-langgenius-dify',
+  'ai-ukgovernmentbeis-inspect_ai',
+  'ai-explodinggradients-ragas',
+]);
+
 export class SereneSecDatabase extends Dexie {
   articles!: Table<Article, string>;
   sources!: Table<Source, string>;
@@ -40,6 +60,34 @@ export class SereneSecDatabase extends Dexie {
         });
       }
     });
+    if (isAiLibrary) {
+      this.version(3).stores({}).upgrade(async (transaction) => {
+        const sources = transaction.table<Source, string>('sources');
+        const articles = transaction.table<Article, string>('articles');
+        const knownReleases = new Map(builtInSources
+          .filter((source) => source.category === 'RELEASES')
+          .map((source) => [source.id, source.url]));
+        const existing = await sources.toArray();
+        const releaseIds = existing.filter((source) => source.isBuiltIn
+          && knownReleases.get(source.id) === source.url).map((source) => source.id);
+        const retired = new Set(releaseIds.filter((id) => formerDefaultReleases.has(id)));
+
+        await sources.bulkUpdate(releaseIds.map((id) => ({
+          key: id,
+          changes: retired.has(id) ? { category: 'RELEASES', isEnabled: false } : { category: 'RELEASES' },
+        })));
+        await articles.where('sourceId').anyOf(releaseIds).modify((article) => {
+          article.category = 'RELEASES';
+          if (retired.has(article.sourceId)) article.state = 'ARCHIVED';
+        });
+
+        const knownIds = new Set(existing.map((source) => source.id));
+        const knownUrls = new Set(existing.map((source) => source.url));
+        await sources.bulkAdd(this.defaultSourceRecords().filter((source) =>
+          source.category !== 'RELEASES' && !knownIds.has(source.id) && !knownUrls.has(source.url)
+        ));
+      });
+    }
   }
 
   async initializeDefaults() {

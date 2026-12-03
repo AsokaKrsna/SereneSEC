@@ -1,6 +1,6 @@
-import { Archive, Bookmark, Inbox, Keyboard, LayoutList, Moon, RefreshCw, Rss, Settings2, Star, Sun } from 'lucide-react';
+import { Archive, ArrowUpRight, Bookmark, GitPullRequest, Inbox, Keyboard, LayoutList, Moon, RefreshCw, Rss, Settings2, Star, Sun } from 'lucide-react';
 import type { InboxTab } from '../types';
-import { isAiLibrary } from '../library';
+import { isAiLibrary, repositoryUrl } from '../library';
 import { ActionMenu } from './ActionMenu';
 
 export const readingSections = {
@@ -38,6 +38,12 @@ export function Header({
           </nav>
         </div>
         <div className="masthead-actions">
+          <ActionMenu label="Contribute" className="contribute-menu" trigger={
+            <><GitPullRequest size={17} aria-hidden="true" /> <span>Contribute</span></>
+          }>
+            <p className="contribute-note">All kinds of contributions are welcome.</p>
+            <a href={repositoryUrl}>View repository <ArrowUpRight size={16} aria-hidden="true" /></a>
+          </ActionMenu>
           <button type="button" className="quiet-button sources-button" onClick={onOpenSourceManager}>
             <Rss size={17} aria-hidden="true" /> <span>Sources</span>
           </button>

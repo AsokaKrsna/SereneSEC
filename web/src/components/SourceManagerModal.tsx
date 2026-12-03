@@ -32,6 +32,7 @@ export const SourceManagerModal: React.FC<SourceManagerModalProps> = ({
   const [sourceQuery, setSourceQuery] = useState('');
   const [sources, setSources] = useState<Source[]>([]);
   const [activeTab, setActiveTab] = useState<'LIST' | 'ADD' | 'OPML'>('LIST');
+  const [showReleases, setShowReleases] = useState(false);
 
   // Add source form state
   const [newUrl, setNewUrl] = useState('');
@@ -200,10 +201,13 @@ export const SourceManagerModal: React.FC<SourceManagerModalProps> = ({
   };
 
   const sourceSearch = sourceQuery.trim().toLowerCase();
-  const filteredSources = sources.filter(({ name, url, category, description }) =>
+  const listedSources = isAiLibrary
+    ? sources.filter(({ category }) => (category === 'RELEASES') === showReleases)
+    : sources;
+  const filteredSources = listedSources.filter(({ name, url, category, description }) =>
     [name, url, categoryLabels[category] ?? category, description].some((value) => value?.toLowerCase().includes(sourceSearch))
   );
-  const enabledCount = sources.filter((source) => source.isEnabled).length;
+  const enabledCount = listedSources.filter((source) => source.isEnabled).length;
 
   return (
     <UtilityDialog open={isOpen} onClose={onClose} title="Sources">
@@ -223,6 +227,12 @@ export const SourceManagerModal: React.FC<SourceManagerModalProps> = ({
       <div className="source-body">
         {activeTab === 'LIST' && (
           <>
+            {isAiLibrary && (
+              <div className="source-tabs source-collection" role="group" aria-label="Feed collection">
+                <button type="button" aria-pressed={!showReleases} onClick={() => setShowReleases(false)}>Publications</button>
+                <button type="button" aria-pressed={showReleases} onClick={() => setShowReleases(true)}>Release notes</button>
+              </div>
+            )}
             <input
               className="source-field"
               type="search"
@@ -232,7 +242,7 @@ export const SourceManagerModal: React.FC<SourceManagerModalProps> = ({
               onChange={(event) => setSourceQuery(event.target.value)}
             />
             <div className="source-list-heading">
-              <span>{enabledCount} of {sources.length} enabled</span>
+              <span>{enabledCount} of {listedSources.length} enabled</span>
               {sources.some((source) => source.errorCount > 0) && (
                 <button type="button" className="quiet-button" onClick={handleClearAllErrors}>Clear warnings</button>
               )}
