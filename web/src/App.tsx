@@ -3,14 +3,14 @@ import type { Article, Category, InboxTab, Source } from './types';
 import { db } from './db';
 import { fetchFeedXml } from './services/feedFetcher';
 import { parseFeedXml } from './services/feedParser';
-import { Header } from './components/Header';
+import { Header, LibraryNavigation, readingSections } from './components/Header';
 import { CategoryFilter } from './components/CategoryFilter';
 import { ArticleCard } from './components/ArticleCard';
 import { ReaderModal } from './components/ReaderModal';
 import { SourceManagerModal } from './components/SourceManagerModal';
 import { ShortcutsModal } from './components/ShortcutsModal';
 import { EmptyState } from './components/EmptyState';
-import { CheckCheck, ShieldCheck } from 'lucide-react';
+import { AlertCircle, CheckCheck, Search, X } from 'lucide-react';
 
 export const App: React.FC = () => {
   const [articles, setArticles] = useState<Article[]>([]);
@@ -19,7 +19,10 @@ export const App: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<Category | 'ALL'>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [isSyncing, setIsSyncing] = useState(false);
-  const [syncStatus, setSyncStatus] = useState<string | null>(null);
+  const [syncStatus, setSyncStatus] = useState('');
+  const [syncIssue, setSyncIssue] = useState('');
+  const syncing = useRef(false);
+  const searchInput = useRef<HTMLInputElement>(null);
   const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
   const [isSourceManagerOpen, setIsSourceManagerOpen] = useState(false);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
@@ -70,8 +73,11 @@ export const App: React.FC = () => {
 
   // Feed Synchronization Engine
   const syncFeeds = useCallback(async () => {
+    if (syncing.current) return;
+    syncing.current = true;
     setIsSyncing(true);
-    setSyncStatus('Starting security feed sync...');
+    setSyncIssue('');
+    setSyncStatus('Checking feeds…');
 
     try {
       const allSources = await db.sources.toArray();
@@ -79,13 +85,14 @@ export const App: React.FC = () => {
 
       let totalNewArticles = 0;
       let completedCount = 0;
+      let failed = 0;
 
       const batchSize = 6;
       for (let i = 0; i < activeSources.length; i += batchSize) {
         const batch = activeSources.slice(i, i + batchSize);
 
         setSyncStatus(
-          `Syncing feeds (${completedCount}/${activeSources.length})...`
+          `Checking feeds · ${completedCount} of ${activeSources.length}`
         );
 
         await Promise.allSettled(
@@ -112,8 +119,16 @@ export const App: React.FC = () => {
                   errorCount: 0,
                   lastErrorMessage: undefined,
                 });
+              } else {
+                await db.sources.update(source.id, {
+                  lastSuccessTime: Date.now(),
+                  successCount: (source.successCount || 0) + 1,
+                  errorCount: 0,
+                  lastErrorMessage: undefined,
+                });
               }
             } catch (err: any) {
+              failed++;
               console.warn(`Sync failed for ${source.name}:`, err);
               await db.sources.update(source.id, {
                 lastErrorTime: Date.now(),
@@ -134,17 +149,16 @@ export const App: React.FC = () => {
 
       await reloadArticles();
       await reloadSources();
-      setSyncStatus(
-        totalNewArticles > 0
-          ? `Synced ${totalNewArticles} new security articles.`
-          : 'Feeds are up to date.'
-      );
-      setTimeout(() => setSyncStatus(null), 5000);
+      if (failed > 0) {
+        setSyncIssue(`${failed} ${failed === 1 ? 'source could' : 'sources could'} not refresh.`);
+      }
+      setSyncStatus(activeSources.length === 0 ? 'No enabled sources' : '');
     } catch (err: any) {
       console.error('Sync failed:', err);
-      setSyncStatus('Sync encountered an issue.');
-      setTimeout(() => setSyncStatus(null), 4000);
+      setSyncIssue('Feeds could not refresh. Try again.');
+      setSyncStatus('');
     } finally {
+      syncing.current = false;
       setIsSyncing(false);
     }
   }, [reloadArticles, reloadSources]);
@@ -251,9 +265,7 @@ export const App: React.FC = () => {
     setArticles((prev) =>
       prev.map((a) => (a.id === article.id ? { ...a, isFavorite: updated } : a))
     );
-    if (selectedArticle && selectedArticle.id === article.id) {
-      setSelectedArticle({ ...selectedArticle, isFavorite: updated });
-    }
+    setSelectedArticle((current) => current?.id === article.id ? { ...current, isFavorite: updated } : current);
   };
 
   const handleToggleSaveForLater = async (article: Article) => {
@@ -262,9 +274,7 @@ export const App: React.FC = () => {
     setArticles((prev) =>
       prev.map((a) => (a.id === article.id ? { ...a, isSavedForLater: updated } : a))
     );
-    if (selectedArticle && selectedArticle.id === article.id) {
-      setSelectedArticle({ ...selectedArticle, isSavedForLater: updated });
-    }
+    setSelectedArticle((current) => current?.id === article.id ? { ...current, isSavedForLater: updated } : current);
   };
 
   const handleArchive = async (article: Article) => {
@@ -282,6 +292,7 @@ export const App: React.FC = () => {
     setArticles((prev) =>
       prev.map((a) => (a.id === article.id ? { ...a, state: 'READ' } : a))
     );
+    setSelectedArticle((current) => current?.id === article.id ? { ...current, state: 'READ' } : current);
   };
 
   const handleToggleReadState = async (article: Article) => {
@@ -290,9 +301,7 @@ export const App: React.FC = () => {
     setArticles((prev) =>
       prev.map((a) => (a.id === article.id ? { ...a, state: nextState } : a))
     );
-    if (selectedArticle && selectedArticle.id === article.id) {
-      setSelectedArticle({ ...selectedArticle, state: nextState });
-    }
+    setSelectedArticle((current) => current?.id === article.id ? { ...current, state: nextState } : current);
   };
 
   const handleSelectArticle = async (article: Article) => {
@@ -330,27 +339,29 @@ export const App: React.FC = () => {
   // Keyboard navigation shortcuts
   useEffect(() => {
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
-      // Do not capture if typing in an input or textarea
-      const target = e.target as HTMLElement;
-      if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT') {
-        return;
-      }
+      const target = e.target;
+      if (e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
+      if (target instanceof HTMLElement && target.closest('input, textarea, select, [contenteditable="true"], .action-menu')) return;
+      if (e.key === 'Enter' && target instanceof HTMLElement && target.closest('button, a')) return;
       if (selectedArticle || isSourceManagerOpen || isShortcutsOpen) {
         return;
       }
 
-      if (e.key === 'j' || e.key === 'ArrowDown') {
+      if (e.key === '/') {
+        e.preventDefault();
+        searchInput.current?.focus();
+      } else if (e.key === 'j' || e.key === 'ArrowDown') {
         e.preventDefault();
         setFocusedIndex((prev) => {
           const next = Math.min(prev + 1, filteredArticles.length - 1);
-          articleRefs.current[next]?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          articleRefs.current[next]?.scrollIntoView({ block: 'nearest' });
           return next;
         });
       } else if (e.key === 'k' || e.key === 'ArrowUp') {
         e.preventDefault();
         setFocusedIndex((prev) => {
-          const next = Math.max(prev - 1, 0);
-          articleRefs.current[next]?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          const next = filteredArticles.length ? Math.max(prev - 1, 0) : -1;
+          articleRefs.current[next]?.scrollIntoView({ block: 'nearest' });
           return next;
         });
       } else if (e.key === 'Enter' || e.key === 'o') {
@@ -388,20 +399,24 @@ export const App: React.FC = () => {
     isShortcutsOpen,
   ]);
 
+  const lastRefresh = sources.reduce((latest, source) => Math.max(latest, source.lastSuccessTime || 0), 0);
+  const lastRefreshLabel = lastRefresh
+    ? `Last refreshed ${new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(lastRefresh)}`
+    : 'Ready to refresh';
+  const filtered = selectedCategory !== 'ALL' || !!searchQuery.trim();
+  const clearFilters = () => {
+    setSearchQuery('');
+    setSelectedCategory('ALL');
+    setFocusedIndex(-1);
+  };
+
   return (
-    <div className="min-h-screen bg-[#f8fafc] dark:bg-[#0d0f12] text-slate-900 dark:text-zinc-100 flex flex-col selection:bg-cyan-500/30 selection:text-cyan-900 dark:selection:text-cyan-200 transition-colors">
-      {/* Top Header */}
+    <div className="app-shell">
+      <a href="#library" className="skip-link">Skip to reading list</a>
       <Header
-        currentTab={currentTab}
-        onSelectTab={setCurrentTab}
-        unreadCount={unreadCount}
-        favoriteCount={favoriteCount}
-        savedCount={savedCount}
         isSyncing={isSyncing}
         onSync={syncFeeds}
         onOpenSourceManager={() => setIsSourceManagerOpen(true)}
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
         theme={theme}
         onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
         isCompact={isCompact}
@@ -409,105 +424,89 @@ export const App: React.FC = () => {
         onOpenShortcuts={() => setIsShortcutsOpen(true)}
       />
 
-      {/* Main Body */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-4">
-        {/* Sync Status Toast/Notification */}
-        {syncStatus && (
-          <div className="mb-4 px-4 py-2 rounded-xl bg-cyan-50 dark:bg-cyan-950/60 border border-cyan-200 dark:border-cyan-800/40 text-xs text-cyan-800 dark:text-cyan-300 flex items-center space-x-2 animate-fadeIn">
-            <ShieldCheck className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
-            <span>{syncStatus}</span>
-          </div>
-        )}
-
-        {/* Category Filter Pills */}
-        <div className="mb-3">
-          <CategoryFilter
-            selectedCategory={selectedCategory}
-            onSelectCategory={setSelectedCategory}
-            categoryCounts={categoryCounts}
+      <div className="library-layout">
+        <aside className="library-sidebar">
+          <LibraryNavigation
+            currentTab={currentTab}
+            onSelectTab={(tab) => { setCurrentTab(tab); setFocusedIndex(-1); }}
+            counts={{ INBOX: unreadCount, SAVED: savedCount, FAVORITES: favoriteCount }}
           />
-        </div>
-
-        {/* Sub-bar: Stream info & Mark all read */}
-        <div className="flex items-center justify-between py-2 mb-3 text-xs text-slate-500 dark:text-zinc-500 border-b border-slate-200/80 dark:border-zinc-900">
-          <div className="flex items-center space-x-2">
-            <span>Showing {filteredArticles.length} items</span>
-            {selectedCategory !== 'ALL' && (
-              <span className="font-semibold text-cyan-600 dark:text-cyan-400">
-                in {selectedCategory}
-              </span>
-            )}
-            <span className="text-slate-300 dark:text-zinc-700 hidden sm:inline">|</span>
-            <span className="text-[11px] text-slate-400 dark:text-zinc-600 hidden sm:inline">
-              Press <kbd className="px-1 rounded bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 font-mono">?</kbd> for shortcuts
-            </span>
+        </aside>
+        <main id="library" className="library-main" tabIndex={-1}>
+          <div className="library-heading">
+            <h1>{readingSections[currentTab].label}</h1>
+            <p className="feed-status" role="status">{syncStatus || (currentTab === 'INBOX' && unreadCount ? `${unreadCount} unread · ${lastRefreshLabel}` : lastRefreshLabel)}</p>
           </div>
-
-          <div className="flex items-center space-x-3">
+          {syncIssue && (
+            <div className="feed-warning" role="status">
+              <AlertCircle size={16} aria-hidden="true" />
+              <span>{syncIssue}</span>
+              <button type="button" onClick={() => setIsSourceManagerOpen(true)}>View sources</button>
+            </div>
+          )}
+          <div className="library-filters">
+            <div className="article-search">
+              <Search size={18} aria-hidden="true" />
+              <input
+                ref={searchInput} type="search" placeholder="Search articles" aria-label="Search articles"
+                value={searchQuery} onChange={(event) => { setSearchQuery(event.target.value); setFocusedIndex(-1); }}
+              />
+              {searchQuery ? (
+                <button type="button" className="icon-button" aria-label="Clear search" onClick={() => {
+                  setSearchQuery(''); setFocusedIndex(-1); searchInput.current?.focus();
+                }}><X size={17} aria-hidden="true" /></button>
+              ) : <kbd aria-hidden="true">/</kbd>}
+            </div>
+            <CategoryFilter
+              selectedCategory={selectedCategory}
+              onSelectCategory={(category) => { setSelectedCategory(category); setFocusedIndex(-1); }}
+              categoryCounts={categoryCounts}
+            />
+          </div>
+          <div className="feed-meta">
+            <span>{filteredArticles.length} {filteredArticles.length === 1 ? 'article' : 'articles'}</span>
             {currentTab === 'INBOX' && unreadCount > 0 && (
-              <button
-                onClick={handleMarkAllRead}
-                className="inline-flex items-center space-x-1 text-slate-600 hover:text-cyan-600 dark:text-zinc-400 dark:hover:text-cyan-400 font-medium transition"
-                title="Mark all unread items as read"
-              >
-                <CheckCheck className="w-3.5 h-3.5" />
-                <span>Mark all read</span>
+              <button type="button" className="quiet-button" onClick={handleMarkAllRead}>
+                <CheckCheck size={17} aria-hidden="true" /> Mark all read
               </button>
             )}
           </div>
-        </div>
+          {filteredArticles.length ? (
+            <div className="reading-list">
+              {filteredArticles.map((article, idx) => (
+                <div key={article.id} ref={(element) => { articleRefs.current[idx] = element; }}
+                  data-keyboard-current={focusedIndex === idx || undefined}>
+                  <ArticleCard
+                    article={article}
+                    onSelect={handleSelectArticle}
+                    onToggleFavorite={handleToggleFavorite}
+                    onToggleSaveForLater={handleToggleSaveForLater}
+                    onArchive={handleArchive}
+                    onUnarchive={handleUnarchive}
+                    isCompact={isCompact}
+                  />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <EmptyState tab={currentTab} loading={isSyncing && !articles.length} filtered={filtered} onClearFilters={clearFilters} />
+          )}
+        </main>
+      </div>
 
-        {/* Article Cards Grid / List */}
-        {filteredArticles.length === 0 ? (
-          <EmptyState
-            tab={currentTab}
-            isSearchActive={searchQuery.length > 0}
-            searchQuery={searchQuery}
-            onClearSearch={() => setSearchQuery('')}
-          />
-        ) : (
-          <div
-            className={
-              isCompact
-                ? 'space-y-2'
-                : 'grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4'
-            }
-          >
-            {filteredArticles.map((article, idx) => (
-              <div
-                key={article.id}
-                ref={(el) => (articleRefs.current[idx] = el)}
-                className={`transition-all ${
-                  focusedIndex === idx
-                    ? 'ring-2 ring-cyan-500 rounded-2xl'
-                    : ''
-                }`}
-              >
-                <ArticleCard
-                  article={article}
-                  onSelect={handleSelectArticle}
-                  onToggleFavorite={handleToggleFavorite}
-                  onToggleSaveForLater={handleToggleSaveForLater}
-                  onArchive={handleArchive}
-                  onUnarchive={handleUnarchive}
-                  isCompact={isCompact}
-                />
-              </div>
-            ))}
-          </div>
-        )}
-      </main>
-
-      {/* Reader Modal */}
-      <ReaderModal
-        article={selectedArticle}
-        onClose={() => setSelectedArticle(null)}
-        onToggleFavorite={handleToggleFavorite}
-        onToggleSaveForLater={handleToggleSaveForLater}
-        onArchive={handleArchive}
-        onToggleReadState={handleToggleReadState}
-        onUpdateArticleContent={handleUpdateArticleContent}
-      />
+      {selectedArticle && (
+        <ReaderModal
+          key={selectedArticle.id}
+          article={selectedArticle}
+          onClose={() => setSelectedArticle(null)}
+          onToggleFavorite={handleToggleFavorite}
+          onToggleSaveForLater={handleToggleSaveForLater}
+          onArchive={handleArchive}
+          onUnarchive={handleUnarchive}
+          onToggleReadState={handleToggleReadState}
+          onUpdateArticleContent={handleUpdateArticleContent}
+        />
+      )}
 
       {/* Source Manager Modal */}
       <SourceManagerModal

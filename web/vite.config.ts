@@ -124,10 +124,12 @@ function feedProxyPlugin(): Plugin {
     name: 'feed-proxy-plugin',
     configureServer(server) {
       server.middlewares.use('/api/feed', async (req, res) => {
+        let targetUrl: string | null = null;
+        let isWebView = false;
         try {
-          const reqUrl = new URL(req.url || '', `http://${req.headers.host || 'localhost'}`);
-          const targetUrl = reqUrl.searchParams.get('url');
-          const isWebView = reqUrl.searchParams.get('mode') === 'webview';
+          const reqUrl = new URL(req.url || '', 'http://localhost');
+          targetUrl = reqUrl.searchParams.get('url');
+          isWebView = reqUrl.searchParams.get('mode') === 'webview';
 
           if (!targetUrl) {
             res.statusCode = 400;
@@ -136,11 +138,8 @@ function feedProxyPlugin(): Plugin {
             return;
           }
 
-          const controller = new AbortController();
-          const timeout = setTimeout(() => controller.abort(), 15000);
-
           const upstreamResponse = await fetch(targetUrl, {
-            signal: controller.signal,
+            signal: AbortSignal.timeout(15000),
             headers: {
               'User-Agent':
                 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 SereneSec/1.0',
@@ -150,7 +149,6 @@ function feedProxyPlugin(): Plugin {
               'Accept-Language': 'en-US,en;q=0.9',
             },
           });
-          clearTimeout(timeout);
 
           if (!upstreamResponse.ok) {
             if (isWebView) {

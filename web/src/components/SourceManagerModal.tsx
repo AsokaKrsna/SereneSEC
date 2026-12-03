@@ -1,11 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useId } from 'react';
 import {
   X,
   Plus,
   Download,
-  Upload,
   RefreshCw,
-  CheckCircle2,
   AlertCircle,
   Trash2,
   Sparkles,
@@ -13,6 +11,8 @@ import {
 } from 'lucide-react';
 import type { Source, Category, SourceType } from '../types';
 import { db } from '../db';
+import { UtilityDialog } from './UtilityDialog';
+import { categoryLabels } from './ThreatBadges';
 import { discoverFeed } from '../services/feedDiscovery';
 import { exportToOpml, parseOpml } from '../services/opml';
 import defaultSourcesData from '../assets/sources_default.json';
@@ -49,6 +49,8 @@ export const SourceManagerModal: React.FC<SourceManagerModalProps> = ({
   onClose,
   onSourcesUpdated,
 }) => {
+  const fieldId = useId();
+  const [sourceQuery, setSourceQuery] = useState('');
   const [sources, setSources] = useState<Source[]>([]);
   const [activeTab, setActiveTab] = useState<'LIST' | 'ADD' | 'OPML'>('LIST');
 
@@ -76,11 +78,16 @@ export const SourceManagerModal: React.FC<SourceManagerModalProps> = ({
 
   const handleToggleSource = async (source: Source) => {
     const updated = !source.isEnabled;
-    await db.sources.update(source.id, { isEnabled: updated });
     setSources((prev) =>
       prev.map((s) => (s.id === source.id ? { ...s, isEnabled: updated } : s))
     );
-    onSourcesUpdated();
+    try {
+      await db.sources.update(source.id, { isEnabled: updated });
+      onSourcesUpdated();
+    } catch {
+      await loadSources();
+      setStatusMessage(`Could not update ${source.name}. Try again.`);
+    }
   };
 
   const handleDeleteSource = async (sourceId: string) => {
@@ -229,314 +236,126 @@ export const SourceManagerModal: React.FC<SourceManagerModalProps> = ({
     onSourcesUpdated();
   };
 
-  if (!isOpen) return null;
+  const filteredSources = sources.filter((source) => `${source.name} ${source.url}`.toLowerCase().includes(sourceQuery.trim().toLowerCase()));
+  const enabledCount = sources.filter((source) => source.isEnabled).length;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm flex justify-center p-2 sm:p-4 md:p-6 animate-fadeIn">
-      <div
-        className="relative w-full max-w-2xl bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col my-auto max-h-[90vh] transition-colors"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Modal Header */}
-        <div className="flex items-center justify-between px-5 py-4 bg-slate-50 dark:bg-zinc-900/90 border-b border-slate-200 dark:border-zinc-800">
-          <div>
-            <h2 className="text-base font-bold text-slate-900 dark:text-zinc-100">
-              Source Manager
-            </h2>
-            <p className="text-xs text-slate-500 dark:text-zinc-400">
-              Manage threat intelligence sources, feeds, and OPML
-            </p>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:text-zinc-400 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 transition"
-          >
-            <X className="w-5 h-5" />
+    <UtilityDialog open={isOpen} onClose={onClose} title="Sources">
+      <div className="source-tabs" role="group" aria-label="Manage sources">
+        <button type="button" aria-pressed={activeTab === 'LIST'} onClick={() => setActiveTab('LIST')}>Your feeds</button>
+        <button type="button" aria-pressed={activeTab === 'ADD'} onClick={() => setActiveTab('ADD')}>Add feed</button>
+        <button type="button" aria-pressed={activeTab === 'OPML'} onClick={() => setActiveTab('OPML')}>Import / export</button>
+      </div>
+      {statusMessage && (
+        <div className="source-status" role="status">
+          <span>{statusMessage}</span>
+          <button type="button" className="icon-button" onClick={() => setStatusMessage(null)} aria-label="Dismiss message">
+            <X size={17} aria-hidden="true" />
           </button>
         </div>
-
-        {/* Tab Navigation */}
-        <div className="flex items-center space-x-2 px-5 py-2.5 bg-slate-100/70 dark:bg-zinc-900/40 border-b border-slate-200 dark:border-zinc-800/60 text-xs">
-          <button
-            onClick={() => setActiveTab('LIST')}
-            className={`px-3 py-1.5 rounded-lg font-medium transition ${
-              activeTab === 'LIST'
-                ? 'bg-slate-900 text-white dark:bg-cyan-500/15 dark:text-cyan-400 dark:border dark:border-cyan-500/30 shadow-xs'
-                : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
-            }`}
-          >
-            Active Sources ({sources.length})
-          </button>
-          <button
-            onClick={() => setActiveTab('ADD')}
-            className={`px-3 py-1.5 rounded-lg font-medium transition flex items-center space-x-1 ${
-              activeTab === 'ADD'
-                ? 'bg-slate-900 text-white dark:bg-cyan-500/15 dark:text-cyan-400 dark:border dark:border-cyan-500/30 shadow-xs'
-                : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
-            }`}
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Add Source</span>
-          </button>
-          <button
-            onClick={() => setActiveTab('OPML')}
-            className={`px-3 py-1.5 rounded-lg font-medium transition flex items-center space-x-1 ${
-              activeTab === 'OPML'
-                ? 'bg-slate-900 text-white dark:bg-cyan-500/15 dark:text-cyan-400 dark:border dark:border-cyan-500/30 shadow-xs'
-                : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
-            }`}
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>OPML & Backup</span>
-          </button>
-        </div>
-
-        {/* Status Notification */}
-        {statusMessage && (
-          <div className="px-5 py-2 bg-cyan-50 dark:bg-cyan-950/40 border-b border-cyan-200 dark:border-cyan-800/40 text-xs text-cyan-800 dark:text-cyan-300 flex items-center justify-between">
-            <span>{statusMessage}</span>
-            <button
-              onClick={() => setStatusMessage(null)}
-              className="text-cyan-600 dark:text-cyan-400 hover:opacity-75"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
+      )}
+      <div className="source-body">
+        {activeTab === 'LIST' && (
+          <>
+            <input
+              className="source-field"
+              type="search"
+              aria-label="Search sources"
+              placeholder="Search sources"
+              value={sourceQuery}
+              onChange={(event) => setSourceQuery(event.target.value)}
+            />
+            <div className="source-list-heading">
+              <span>{enabledCount} of {sources.length} enabled</span>
+              {sources.some((source) => source.errorCount > 0) && (
+                <button type="button" className="quiet-button" onClick={handleClearAllErrors}>Clear warnings</button>
+              )}
+            </div>
+            <ul className="source-list">
+              {filteredSources.map((source) => (
+                <li className="source-row" key={source.id}>
+                  <div className="source-row-info">
+                    <strong>{source.name}</strong>
+                    <span>{categoryLabels[source.category] ?? source.category}</span>
+                    <span className="source-url" title={source.url}>{source.url}</span>
+                    {!!source.errorCount && (
+                      <span className="source-warning"><AlertCircle size={14} aria-hidden="true" />{source.lastErrorMessage || 'Could not refresh'}</span>
+                    )}
+                  </div>
+                  <label className="source-toggle">
+                    <input type="checkbox" checked={source.isEnabled} onChange={() => handleToggleSource(source)} aria-label={`Enable ${source.name}`} />
+                    <span aria-hidden="true" />
+                  </label>
+                  {!source.isBuiltIn && (
+                    <button
+                      type="button" className="icon-button" aria-label={`Delete ${source.name}`}
+                      onClick={() => handleDeleteSource(source.id)}
+                    ><Trash2 size={17} aria-hidden="true" /></button>
+                  )}
+                </li>
+              ))}
+            </ul>
+            {!filteredSources.length && <p className="source-empty">No matching sources.</p>}
+          </>
         )}
 
-        {/* Content Pane */}
-        <div className="p-5 overflow-y-auto max-h-[calc(90vh-140px)]">
-          {/* TAB 1: LIST */}
-          {activeTab === 'LIST' && (
-            <div className="space-y-2">
-              <div className="flex items-center justify-between pb-1 text-xs text-slate-500 dark:text-zinc-400">
-                <span>{sources.filter((s) => s.isEnabled).length} active of {sources.length} sources</span>
-                {sources.some((s) => s.errorCount > 0) && (
-                  <button
-                    onClick={handleClearAllErrors}
-                    className="text-[11px] text-amber-600 dark:text-amber-400 hover:underline font-medium"
-                  >
-                    Clear Warnings
-                  </button>
-                )}
+        {activeTab === 'ADD' && (
+          <form className="source-form" onSubmit={handleAddSource}>
+            <div>
+              <label htmlFor={`${fieldId}-url`}>Feed or website URL</label>
+              <div className="source-discovery">
+                <input className="source-field" id={`${fieldId}-url`} type="url" required value={newUrl} onChange={(event) => setNewUrl(event.target.value)} />
+                <button type="button" className="quiet-button" onClick={handleAutoDiscover} disabled={isDiscovering || !newUrl}>
+                  {isDiscovering ? <Loader2 size={16} className="refreshing" aria-hidden="true" /> : <Sparkles size={16} aria-hidden="true" />}
+                  Find feed
+                </button>
               </div>
-              {sources.map((source) => (
-                <div
-                  key={source.id}
-                  className="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-zinc-800/80 bg-white dark:bg-zinc-900/50 hover:bg-slate-50 dark:hover:bg-zinc-900 transition"
-                >
-                  <div className="flex-1 min-w-0 pr-3">
-                    <div className="flex items-center space-x-2">
-                      <h4 className="text-sm font-semibold text-slate-800 dark:text-zinc-200 truncate">
-                        {source.name}
-                      </h4>
-                      <span className="px-1.5 py-0.2 rounded text-[10px] font-mono uppercase bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 border border-slate-200 dark:border-zinc-700/60">
-                        {source.category}
-                      </span>
-                      {source.errorCount > 0 ? (
-                        <span
-                          className="flex items-center text-[10px] text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-1.5 py-0.5 rounded border border-amber-200 dark:border-amber-800/40"
-                          title={source.lastErrorMessage || 'Feed warning'}
-                        >
-                          <AlertCircle className="w-3 h-3 mr-1" />
-                          <span>Warning</span>
-                        </span>
-                      ) : (
-                        <span className="flex items-center text-[10px] text-emerald-600 dark:text-emerald-400/90 font-mono">
-                          <CheckCircle2 className="w-3 h-3 mr-0.5" />
-                          <span>Active</span>
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-slate-400 dark:text-zinc-500 truncate mt-0.5 font-mono">
-                      {source.url}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center space-x-2.5">
-                    {/* Toggle Switch */}
-                    <button
-                      onClick={() => handleToggleSource(source)}
-                      className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
-                        source.isEnabled ? 'bg-cyan-600 dark:bg-cyan-500' : 'bg-slate-300 dark:bg-zinc-700'
-                      }`}
-                    >
-                      <span
-                        className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
-                          source.isEnabled ? 'translate-x-4' : 'translate-x-1'
-                        }`}
-                      />
-                    </button>
-
-                    {/* Delete button (only for custom sources) */}
-                    {!source.isBuiltIn && (
-                      <button
-                        onClick={() => handleDeleteSource(source.id)}
-                        className="p-1 rounded text-slate-400 hover:text-red-600 dark:text-zinc-500 dark:hover:text-red-400 transition"
-                        title="Delete custom source"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))}
+              {discoveryMessage && <p className="source-help" role="status">{discoveryMessage}</p>}
             </div>
-          )}
-
-          {/* TAB 2: ADD SOURCE */}
-          {activeTab === 'ADD' && (
-            <form onSubmit={handleAddSource} className="space-y-4">
+            <div>
+              <label htmlFor={`${fieldId}-name`}>Publication name</label>
+              <input className="source-field" id={`${fieldId}-name`} type="text" required value={newName} onChange={(event) => setNewName(event.target.value)} />
+            </div>
+            <div className="source-form-grid">
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
-                  Source Feed or Website URL
-                </label>
-                <div className="flex space-x-2">
-                  <input
-                    type="url"
-                    required
-                    value={newUrl}
-                    onChange={(e) => setNewUrl(e.target.value)}
-                    placeholder="https://example.com/feed.xml or website URL"
-                    className="flex-1 bg-slate-50 dark:bg-zinc-900 border border-slate-300 dark:border-zinc-800 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-zinc-200 placeholder-slate-400 dark:placeholder-zinc-500 focus:outline-none focus:border-cyan-600 dark:focus:border-cyan-500"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleAutoDiscover}
-                    disabled={isDiscovering || !newUrl}
-                    className="px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-cyan-600 dark:text-cyan-400 border border-slate-300 dark:border-zinc-700/60 flex items-center space-x-1.5 transition disabled:opacity-50"
-                  >
-                    {isDiscovering ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <Sparkles className="w-3.5 h-3.5" />
-                    )}
-                    <span>Auto-Detect</span>
-                  </button>
-                </div>
-                {discoveryMessage && (
-                  <p className="text-[11px] text-cyan-600 dark:text-cyan-400 mt-1.5">
-                    {discoveryMessage}
-                  </p>
-                )}
+                <label htmlFor={`${fieldId}-category`}>Topic</label>
+                <select className="source-field" id={`${fieldId}-category`} value={newCategory} onChange={(event) => setNewCategory(event.target.value as Category)}>
+                  {CATEGORIES.map((category) => <option key={category} value={category}>{categoryLabels[category]}</option>)}
+                </select>
               </div>
-
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
-                  Feed Title / Publication Name
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={newName}
-                  onChange={(e) => setNewName(e.target.value)}
-                  placeholder="e.g. Project Zero Research"
-                  className="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-300 dark:border-zinc-800 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-zinc-200 placeholder-slate-400 dark:placeholder-zinc-500 focus:outline-none focus:border-cyan-600 dark:focus:border-cyan-500"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
-                    Category
-                  </label>
-                  <select
-                    value={newCategory}
-                    onChange={(e) => setNewCategory(e.target.value as Category)}
-                    className="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-300 dark:border-zinc-800 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-zinc-200 focus:outline-none focus:border-cyan-600 dark:focus:border-cyan-500"
-                  >
-                    {CATEGORIES.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
-                    Type
-                  </label>
-                  <select
-                    value={newType}
-                    onChange={(e) => setNewType(e.target.value as SourceType)}
-                    className="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-300 dark:border-zinc-800 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-zinc-200 focus:outline-none focus:border-cyan-600 dark:focus:border-cyan-500"
-                  >
-                    <option value="RSS">RSS</option>
-                    <option value="ATOM">Atom</option>
-                    <option value="GITHUB">GitHub Releases</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="pt-2">
-                <button
-                  type="submit"
-                  className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-cyan-600 dark:hover:bg-cyan-500 text-white font-medium text-xs flex items-center justify-center space-x-1.5 transition shadow-sm"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Add Security Feed</span>
-                </button>
-              </div>
-            </form>
-          )}
-
-          {/* TAB 3: OPML & BACKUP */}
-          {activeTab === 'OPML' && (
-            <div className="space-y-4">
-              <div className="p-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900/50">
-                <h4 className="text-sm font-semibold text-slate-900 dark:text-zinc-200 mb-1 flex items-center space-x-2">
-                  <Download className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
-                  <span>Export Feeds to OPML</span>
-                </h4>
-                <p className="text-xs text-slate-500 dark:text-zinc-400 mb-3">
-                  Download an OPML 2.0 XML file containing all your configured sources. You can import this file directly into the SereneSec Android app or other RSS readers.
-                </p>
-                <button
-                  onClick={handleExportOpml}
-                  className="px-4 py-2 rounded-xl text-xs font-medium bg-white hover:bg-slate-100 text-slate-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-200 border border-slate-300 dark:border-zinc-700/60 inline-flex items-center space-x-1.5 transition shadow-xs"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>Export serenesec_sources.opml</span>
-                </button>
-              </div>
-
-              <div className="p-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900/50">
-                <h4 className="text-sm font-semibold text-slate-900 dark:text-zinc-200 mb-1 flex items-center space-x-2">
-                  <Upload className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-                  <span>Import OPML File</span>
-                </h4>
-                <p className="text-xs text-slate-500 dark:text-zinc-400 mb-3">
-                  Select an OPML or XML file exported from the Android app or another reader to bulk-import sources.
-                </p>
-                <input
-                  type="file"
-                  accept=".opml,.xml"
-                  onChange={handleImportOpml}
-                  className="block w-full text-xs text-slate-500 dark:text-zinc-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-slate-200 hover:file:bg-slate-300 dark:file:bg-zinc-800 dark:file:text-zinc-200 dark:hover:file:bg-zinc-700 cursor-pointer"
-                />
-              </div>
-
-              <div className="p-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900/50">
-                <h4 className="text-sm font-semibold text-slate-900 dark:text-zinc-200 mb-1 flex items-center space-x-2">
-                  <RefreshCw className="w-4 h-4 text-amber-500" />
-                  <span>Restore Built-in Sources</span>
-                </h4>
-                <p className="text-xs text-slate-500 dark:text-zinc-400 mb-3">
-                  Reset built-in feeds to SereneSec's curated catalog (v7, including all Blockchain & Crypto feeds).
-                </p>
-                <button
-                  onClick={handleResetDefaults}
-                  className="px-4 py-2 rounded-xl text-xs font-medium bg-white hover:bg-amber-50 text-amber-700 border border-amber-300 dark:bg-zinc-800 dark:hover:bg-amber-950/40 dark:text-amber-300 dark:border-zinc-700/60 inline-flex items-center space-x-1.5 transition shadow-xs"
-                >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  <span>Restore Default Curated Sources</span>
-                </button>
+                <label htmlFor={`${fieldId}-type`}>Feed format</label>
+                <select className="source-field" id={`${fieldId}-type`} value={newType} onChange={(event) => setNewType(event.target.value as SourceType)}>
+                  <option value="RSS">RSS</option>
+                  <option value="ATOM">Atom</option>
+                  <option value="GITHUB">GitHub releases</option>
+                </select>
               </div>
             </div>
-          )}
-        </div>
+            <button type="submit" className="quiet-button refresh-button"><Plus size={17} aria-hidden="true" /> Add feed</button>
+          </form>
+        )}
+
+        {activeTab === 'OPML' && (
+          <div className="source-backup">
+            <section>
+              <h3>Export feeds</h3>
+              <p>Download your source list as OPML to back it up or move it to another reader.</p>
+              <button type="button" className="quiet-button" onClick={handleExportOpml}><Download size={16} aria-hidden="true" /> Export OPML</button>
+            </section>
+            <section>
+              <h3><label htmlFor={`${fieldId}-file`}>Import feeds</label></h3>
+              <p>Select an OPML or XML file from another reader.</p>
+              <input id={`${fieldId}-file`} type="file" accept=".opml,.xml" onChange={handleImportOpml} />
+            </section>
+            <section>
+              <h3>Restore built-in feeds</h3>
+              <p>Reset the built-in subscriptions to SereneSec’s defaults.</p>
+              <button type="button" className="quiet-button" onClick={handleResetDefaults}><RefreshCw size={16} aria-hidden="true" /> Restore defaults</button>
+            </section>
+          </div>
+        )}
       </div>
-    </div>
+    </UtilityDialog>
   );
 };
