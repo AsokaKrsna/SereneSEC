@@ -1,4 +1,4 @@
-import { Archive, Bookmark, Inbox, Keyboard, LayoutList, Moon, RefreshCw, Rss, Settings2, Shield, Star, Sun } from 'lucide-react';
+import { Archive, Bookmark, Inbox, Keyboard, LayoutList, Moon, RefreshCw, Rss, Settings2, Star, Sun } from 'lucide-react';
 import type { InboxTab } from '../types';
 import { ActionMenu } from './ActionMenu';
 
@@ -30,7 +30,7 @@ export function Header({
     <header className="masthead">
       <div className="masthead-inner">
         <div className="brand">
-          <span className="brand-mark"><Shield size={20} strokeWidth={1.6} aria-hidden="true" /></span>
+          <img className="brand-mark" src="/serenesec-logo-96.png" width={36} height={36} alt="" />
           <span>SereneSec</span>
         </div>
         <div className="masthead-actions">

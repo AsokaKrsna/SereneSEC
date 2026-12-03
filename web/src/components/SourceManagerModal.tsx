@@ -6,7 +6,7 @@ import {
   RefreshCw,
   AlertCircle,
   Trash2,
-  Sparkles,
+  Search,
   Loader2,
 } from 'lucide-react';
 import type { Source, Category, SourceType } from '../types';
@@ -306,7 +306,7 @@ export const SourceManagerModal: React.FC<SourceManagerModalProps> = ({
               <div className="source-discovery">
                 <input className="source-field" id={`${fieldId}-url`} type="url" required value={newUrl} onChange={(event) => setNewUrl(event.target.value)} />
                 <button type="button" className="quiet-button" onClick={handleAutoDiscover} disabled={isDiscovering || !newUrl}>
-                  {isDiscovering ? <Loader2 size={16} className="refreshing" aria-hidden="true" /> : <Sparkles size={16} aria-hidden="true" />}
+                  {isDiscovering ? <Loader2 size={16} className="refreshing" aria-hidden="true" /> : <Search size={16} aria-hidden="true" />}
                   Find feed
                 </button>
               </div>

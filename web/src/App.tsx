@@ -459,7 +459,7 @@ export const App: React.FC = () => {
         </aside>
         <main id="library" className="library-main" tabIndex={-1}>
           <div className="library-heading">
-            <h1 key={currentTab}>{readingSections[currentTab].label}</h1>
+            <h1>{readingSections[currentTab].label}</h1>
             <p className="feed-status" role="status">{syncStatus || (currentTab === 'INBOX' && unreadCount ? `${unreadCount} unread · ${lastRefreshLabel}` : lastRefreshLabel)}</p>
           </div>
           {syncIssue && (
