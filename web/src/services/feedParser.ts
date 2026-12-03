@@ -10,10 +10,10 @@ function createHash(str: string): string {
   return 'art-' + Math.abs(hash).toString(16);
 }
 
-function parseDate(dateStr: string | null): number {
-  if (!dateStr) return Date.now();
+function parseDate(dateStr: string | null, fallback = Date.now()): number {
+  if (!dateStr) return fallback;
   const parsed = Date.parse(dateStr);
-  return isNaN(parsed) ? Date.now() : parsed;
+  return isNaN(parsed) ? fallback : parsed;
 }
 
 function cleanText(text: string): string {
@@ -81,7 +81,7 @@ function parseNvdFeed(text: string, source: Source): Article[] {
   });
 }
 
-export function parseFeedXml(xmlText: string, source: Source): Article[] {
+export function parseFeedXml(xmlText: string, source: Source, fallbackDate?: number): Article[] {
   if (source.url === nvdCveEndpoint) return parseNvdFeed(xmlText, source);
   if (!xmlText || typeof xmlText !== 'string') return [];
 
@@ -126,7 +126,8 @@ export function parseFeedXml(xmlText: string, source: Source): Article[] {
         item.querySelector('pubDate')?.textContent ||
           item.querySelector('date')?.textContent ||
           item.querySelector('dc\\:date')?.textContent ||
-          null
+          null,
+        fallbackDate
       );
 
       const author =
@@ -184,7 +185,8 @@ export function parseFeedXml(xmlText: string, source: Source): Article[] {
       const pubDate = parseDate(
         entry.querySelector('published')?.textContent ||
           entry.querySelector('updated')?.textContent ||
-          null
+          null,
+        fallbackDate
       );
 
       const author =

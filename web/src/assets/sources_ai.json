@@ -25,7 +25,7 @@
       "type": "RSS",
       "category": "RESEARCH",
       "description": "Research results and explanations from Google DeepMind.",
-      "enabledByDefault": true
+      "enabledByDefault": false
     },
     {
       "id": "editorial-huggingface",
@@ -34,7 +34,7 @@
       "type": "RSS",
       "category": "TOOLS",
       "description": "Open models, datasets, demos, and hands-on guides.",
-      "enabledByDefault": true
+      "enabledByDefault": false
     },
     {
       "id": "editorial-the-batch",

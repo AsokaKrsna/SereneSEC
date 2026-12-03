@@ -3,6 +3,7 @@ import type { Article, Category, InboxReadMode, InboxTab, SortOption, Source } f
 import { db } from './db';
 import { isAiLibrary, libraryKey } from './library';
 import { fetchFeedXml } from './services/feedFetcher';
+import { curateAiFeed } from './services/aiCuration';
 import { feedRequestUrl, parseFeedXml } from './services/feedParser';
 import { Header, LibraryNavigation, readingSections } from './components/Header';
 import { CategoryFilter } from './components/CategoryFilter';
@@ -100,6 +101,7 @@ export const App: React.FC = () => {
     try {
       const allSources = await db.sources.toArray();
       const activeSources = allSources.filter((s) => s.isEnabled);
+      const refreshTime = Date.now();
 
       let totalNewArticles = 0;
       let completedCount = 0;
@@ -117,7 +119,9 @@ export const App: React.FC = () => {
           batch.map(async (source) => {
             try {
               const xml = await fetchFeedXml(feedRequestUrl(source));
-              const parsed = parseFeedXml(xml, source);
+              const curated = isAiLibrary && source.isBuiltIn;
+              const entries = parseFeedXml(xml, source, curated ? 0 : undefined);
+              const parsed = curated ? curateAiFeed(entries, refreshTime) : entries;
 
               if (parsed.length > 0) {
                 const ids = parsed.map((a) => a.id);
@@ -159,12 +163,12 @@ export const App: React.FC = () => {
           })
         );
 
-        // Update live state as batches finish
-        if (totalNewArticles > 0) {
+        if (!isAiLibrary && totalNewArticles > 0) {
           await reloadArticles();
         }
       }
 
+      await db.archiveAiBacklog(refreshTime);
       await reloadArticles();
       await reloadSources();
       if (failed > 0) {
@@ -211,6 +215,7 @@ export const App: React.FC = () => {
         // Initial sync on first launch
         await syncFeeds();
       } else {
+        await db.archiveAiBacklog();
         await reloadArticles();
       }
     };
@@ -333,9 +338,10 @@ export const App: React.FC = () => {
   };
 
   const handleArchive = async (article: Article) => {
-    await db.articles.update(article.id, { state: 'ARCHIVED' });
+    const updates = { state: 'ARCHIVED' as const, restoredToInbox: undefined };
+    await db.articles.update(article.id, updates);
     setArticles((prev) =>
-      prev.map((a) => (a.id === article.id ? { ...a, state: 'ARCHIVED' } : a))
+      prev.map((a) => (a.id === article.id ? { ...a, ...updates } : a))
     );
     if (selectedArticle && selectedArticle.id === article.id) {
       setSelectedArticle(null);
@@ -343,11 +349,12 @@ export const App: React.FC = () => {
   };
 
   const handleUnarchive = async (article: Article) => {
-    await db.articles.update(article.id, { state: 'READ' });
+    const updates = { state: 'READ' as const, ...(isAiLibrary && { restoredToInbox: true }) };
+    await db.articles.update(article.id, updates);
     setArticles((prev) =>
-      prev.map((a) => (a.id === article.id ? { ...a, state: 'READ' } : a))
+      prev.map((a) => (a.id === article.id ? { ...a, ...updates } : a))
     );
-    setSelectedArticle((current) => current?.id === article.id ? { ...current, state: 'READ' } : current);
+    setSelectedArticle((current) => current?.id === article.id ? { ...current, ...updates } : current);
   };
 
   const handleToggleReadState = async (article: Article) => {

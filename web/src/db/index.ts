@@ -1,6 +1,7 @@
 import Dexie, { type Table } from 'dexie';
 import type { Article, Source, Tag, Bookmark } from '../types';
 import { builtInSources, isAiLibrary } from '../library';
+import { curateAiFeed } from '../services/aiCuration';
 
 const retiredUrls: Record<string, string> = {
   'rekt-news': 'https://rekt.news/feed/',
@@ -87,6 +88,20 @@ export class SereneSecDatabase extends Dexie {
           source.category !== 'RELEASES' && !knownIds.has(source.id) && !knownUrls.has(source.url)
         ));
       });
+      this.version(4).stores({}).upgrade(async (transaction) => {
+        const sources = transaction.table<Source, string>('sources');
+        const articles = transaction.table<Article, string>('articles');
+        const broaderFeeds = [
+          ['editorial-deepmind', 'https://deepmind.google/blog/rss.xml'],
+          ['editorial-huggingface', 'https://huggingface.co/blog/feed.xml'],
+        ];
+        for (const [id, url] of broaderFeeds) {
+          const source = await sources.get(id);
+          if (!source?.isBuiltIn || source.url !== url) continue;
+          await sources.update(id, { isEnabled: false });
+          await articles.where('sourceId').equals(id).modify({ state: 'ARCHIVED' });
+        }
+      });
     }
   }
 
@@ -103,6 +118,25 @@ export class SereneSecDatabase extends Dexie {
       const customIds = new Set(existing.filter((source) => !source.isBuiltIn).map((source) => source.id));
       await this.sources.bulkDelete(existing.filter((source) => source.isBuiltIn).map((source) => source.id));
       await this.sources.bulkAdd(this.defaultSourceRecords().filter((source) => !customIds.has(source.id)));
+    });
+  }
+
+  async archiveAiBacklog(now = Date.now()) {
+    if (!isAiLibrary) return;
+
+    await this.transaction('rw', this.sources, this.articles, async () => {
+      const sources = (await this.sources.toArray()).filter((source) => source.isBuiltIn);
+      const groups = new Map(sources.map((source) => [source.id, [] as Article[]]));
+      const candidates = await this.articles.where('sourceId').anyOf([...groups.keys()])
+        .filter((article) => article.state !== 'ARCHIVED' && !article.restoredToInbox).toArray();
+
+      for (const article of candidates) groups.get(article.sourceId)?.push(article);
+
+      const keep = new Set([...groups.values()].flatMap((articles) =>
+        curateAiFeed(articles, now).map((article) => article.id)
+      ));
+      const overflow = candidates.filter((article) => !keep.has(article.id)).map((article) => article.id);
+      await this.articles.where('id').anyOf(overflow).modify({ state: 'ARCHIVED' });
     });
   }
 

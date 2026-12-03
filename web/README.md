@@ -12,7 +12,8 @@ The masthead links switch libraries. Both routes use the same React reader, sear
 ## Feeds
 
 - SereneSec’s defaults live in [sources_default.json](src/assets/sources_default.json).
-- SereneAI’s catalog lives in [sources_ai.json](src/assets/sources_ai.json). Open **Sources → Publications** for 23 editorial, research, and policy feeds. Twelve of these feeds are enabled on a new install. **Sources → Release notes** lists 64 optional GitHub Atom feeds. Existing libraries keep saved articles and custom subscriptions, and items from the original default release feeds move into Archive.
+- SereneAI’s catalog lives in [sources_ai.json](src/assets/sources_ai.json). Open **Sources → Publications** for 23 editorial, research, and policy feeds. Ten are enabled by default. Google DeepMind and Hugging Face Blog are available there as optional subscriptions. **Sources → Release notes** lists 64 optional GitHub Atom feeds.
+- SereneAI imports the 15 newest dated articles from the past 60 days per built-in feed. Previously imported items outside that limit move into Archive and remain in Saved or Favorites if you kept them there. You can move an archived article back to Inbox. Your own feeds keep their normal import behavior.
 - With the development server running on port 3000, run `python3 scripts/check-ai-feeds.py` from `web` to verify that each configured AI feed responds and returns entries. Use a stable ID, a brief description, and an appropriate topic. Keep high-volume sources optional by default.
 - Use **Sources → Import / export** to move subscriptions with OPML. Restoring defaults keeps custom subscriptions.
 

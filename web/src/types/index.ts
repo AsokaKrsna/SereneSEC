@@ -61,6 +61,7 @@ export interface Article {
   createdAt: number;
   isFavorite: boolean;
   isSavedForLater: boolean;
+  restoredToInbox?: boolean;
 }
 
 export interface Tag {
