@@ -21,6 +21,9 @@
   --serif: 'Newsreader Variable', Georgia, serif;
   --sans: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --gutter: clamp(1rem, 4vw, 3rem);
+  --motion-fast: 120ms;
+  --motion-surface: 240ms;
+  --motion-ease: cubic-bezier(.22, 1, .36, 1);
 }
 
 :root.dark {
@@ -116,12 +119,12 @@ button:disabled { opacity: .65; cursor: default; }
   color: var(--muted);
   font-size: .87rem;
   font-weight: 540;
-  transition: color 160ms ease, background-color 160ms ease, transform 160ms ease;
+  transition: color var(--motion-fast) ease, background-color var(--motion-fast) ease, transform var(--motion-fast) var(--motion-ease);
 }
 .quiet-button { padding-inline: .76rem; }
 .icon-button { width: 44px; }
 :where(.quiet-button, .icon-button):is(:hover, [aria-expanded="true"], [aria-pressed="true"]) { color: var(--accent); background: var(--accent-soft); }
-:where(.quiet-button, .icon-button):active:not(:disabled) { transform: translateY(1px); }
+:where(.quiet-button, .icon-button):active:not(:disabled) { transform: scale(.97); }
 .refresh-button { padding-inline: .9rem; color: var(--accent); background: var(--accent-soft); margin-left: .25rem; }
 .refresh-button:hover:not(:disabled) { color: var(--ink); background: var(--hover); }
 .refreshing { animation: spin 1.5s linear infinite; }
@@ -188,7 +191,7 @@ button:disabled { opacity: .65; cursor: default; }
   font-size: .89rem;
   font-weight: 540;
   text-align: left;
-  transition: background-color 170ms ease, color 170ms ease;
+  transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease;
 }
 .library-nav button:hover { background: var(--hover); color: var(--ink); }
 .library-nav button[aria-current] { color: var(--accent); background: var(--accent-soft); font-weight: 650; }
@@ -403,7 +406,7 @@ button:disabled { opacity: .65; cursor: default; }
 .original-link { color: var(--accent); }
 .original-link:hover, .reader-prose a:hover { text-decoration: underline; text-underline-offset: .18em; }
 .reader-progress { height: 2px; flex: 0 0 2px; background: var(--line); }
-.reader-progress span { display: block; height: 100%; background: var(--accent); }
+.reader-progress span { display: block; height: 100%; transform-origin: left center; background: var(--accent); }
 .reader-scroll {
   flex: 1;
   min-height: 0;
@@ -483,9 +486,7 @@ button:disabled { opacity: .65; cursor: default; }
   .reader-switch svg { display: none; }
   .reader-switch button { padding-inline: .55rem; }
 }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .001s !important; transition-duration: .001s !important; scroll-behavior: auto !important; }
-}
+
 
 .utility-dialog {
   position: fixed;
@@ -527,7 +528,7 @@ button:disabled { opacity: .65; cursor: default; }
 .source-toggle { position: relative; width: 46px; height: 44px; display: grid; place-items: center; cursor: pointer; }
 .source-toggle input { position: absolute; opacity: 0; z-index: 1; inset: 0; width: 100%; height: 100%; cursor: pointer; }
 .source-toggle span { width: 37px; height: 22px; border: 1px solid var(--line); border-radius: 50px; display: grid; align-items: center; padding: 2px; background: var(--ground); }
-.source-toggle span::after { content: ''; width: 16px; height: 16px; background: var(--muted); border-radius: 50%; transition: transform 150ms ease; }
+.source-toggle span::after { content: ''; width: 16px; height: 16px; background: var(--muted); border-radius: 50%; transition: transform var(--motion-surface) var(--motion-ease); }
 .source-toggle input:checked + span { background: var(--accent-soft); border-color: var(--accent); }
 .source-toggle input:checked + span::after { background: var(--accent); transform: translateX(14px); }
 .source-toggle input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
@@ -550,4 +551,95 @@ button:disabled { opacity: .65; cursor: default; }
   .utility-header, .source-tabs, .source-status, .source-body, .shortcut-list { padding-inline: .8rem; }
   .source-tabs { gap: .22rem; }
   .source-tabs button { padding-inline: .38rem; }
+}
+
+
+.reader-switch button, .reading-type button, .source-tabs button, .action-panel :is(button, a) {
+  transition: opacity var(--motion-fast) ease, color var(--motion-fast) ease, background-color var(--motion-fast) ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .action-panel {
+    transform-origin: top right;
+    animation: reveal-control var(--motion-surface) var(--motion-ease) both;
+  }
+
+  .library-heading h1 {
+    animation: reveal-heading var(--motion-surface) var(--motion-ease) both;
+  }
+
+  :is(.reader-dialog, .utility-dialog)[open] {
+    animation: dialog-enter var(--motion-surface) var(--motion-ease) both;
+  }
+
+  :is(.reader-dialog, .utility-dialog)[open]::backdrop {
+    animation: surface-fade var(--motion-surface) ease-out both;
+  }
+
+  :is(.reader-dialog, .utility-dialog)[open][data-closing] {
+    pointer-events: none;
+    animation: dialog-exit var(--motion-fast) ease-in both;
+  }
+
+  :is(.reader-dialog, .utility-dialog)[open][data-closing]::backdrop {
+    animation: surface-fade var(--motion-fast) ease-in reverse both;
+  }
+
+  .reader-focus:not([hidden]), .reader-web {
+    animation: surface-fade var(--motion-fast) ease-out both;
+  }
+
+  .icon-button[aria-pressed="true"] svg {
+    animation: confirm-control var(--motion-fast) var(--motion-ease);
+  }
+}
+
+@keyframes reveal-control {
+  from { opacity: 0; transform: translateY(-4px) scale(.988); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes reveal-heading {
+  from { opacity: .68; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes dialog-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes dialog-exit {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(5px); }
+}
+@keyframes surface-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes confirm-control {
+  from { transform: scale(.88); }
+  to { transform: none; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .article-title button {
+    text-decoration: underline 1px transparent;
+    text-underline-offset: .17em;
+    transition: color var(--motion-fast) ease, text-decoration-color var(--motion-fast) ease;
+  }
+  .article-title button:hover { text-decoration-color: currentColor; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .refreshing { animation: none; }
+  .source-toggle span::after, :where(.quiet-button, .icon-button) { transition-property: color, background-color; }
+  :where(.quiet-button, .icon-button):active:not(:disabled) { transform: none; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .masthead, .library-nav, .reader-toolbar { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .article-search, .topic-select { background: var(--surface); }
+  :is(.reader-dialog, .utility-dialog)::backdrop { background: rgb(10 25 19 / 86%); backdrop-filter: none; }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .masthead, .library-nav, .reader-toolbar { background: var(--surface); }
 }

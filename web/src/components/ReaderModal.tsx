@@ -8,6 +8,7 @@ import type { Article } from '../types';
 import { extractReadableArticle } from '../services/readability';
 import { ActionMenu } from './ActionMenu';
 import { ThreatBadges } from './ThreatBadges';
+import { useModalDialog } from './useModalDialog';
 
 interface ReaderModalProps {
   article: Article;
@@ -26,7 +27,7 @@ export function ReaderModal({
   article, onClose, onToggleFavorite, onToggleSaveForLater, onArchive, onUnarchive,
   onToggleReadState, onUpdateArticleContent,
 }: ReaderModalProps) {
-  const dialog = useRef<HTMLDialogElement>(null);
+  const { dialog, dismiss } = useModalDialog(true, onClose);
   const scroll = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [view, setView] = useState<'reader' | 'website'>('reader');
@@ -46,18 +47,6 @@ export function ReaderModal({
   const ArchiveIcon = archived ? ArchiveRestore : Archive;
   const date = article.publishedDate ? new Date(article.publishedDate) : null;
   const author = article.author?.trim();
-
-  useEffect(() => {
-    const element = dialog.current;
-    const previousFocus = document.activeElement;
-    element?.showModal();
-    document.body.classList.add('reading-open');
-    return () => {
-      element?.close();
-      document.body.classList.remove('reading-open');
-      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus({ preventScroll: true });
-    };
-  }, []);
 
   useEffect(() => {
     localStorage.setItem('serenesec_reader_family', family);
@@ -105,7 +94,7 @@ export function ReaderModal({
     if (!scroll.current) return;
     const { scrollHeight, clientHeight, scrollTop } = scroll.current;
     const distance = scrollHeight - clientHeight;
-    setProgress(distance > 0 ? Math.min(100, Math.max(0, 100 * scrollTop / distance)) : 0);
+    setProgress(distance > 0 ? Math.min(1, Math.max(0, scrollTop / distance)) : 0);
   };
 
   const copyLink = async () => {
@@ -125,12 +114,12 @@ export function ReaderModal({
     <dialog
       ref={dialog} className={`reader-dialog ${expanded ? 'reader-expanded' : ''}`}
       aria-labelledby="reader-title"
-      onCancel={(event) => { event.preventDefault(); onClose(); }}
-      onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
+      onCancel={(event) => { event.preventDefault(); dismiss(); }}
+      onClick={(event) => { if (event.target === event.currentTarget) dismiss(); }}
     >
       <div className="reader-frame">
         <header className="reader-toolbar">
-          <button type="button" className="quiet-button reader-back" onClick={onClose} autoFocus>
+          <button type="button" className="quiet-button reader-back" onClick={() => dismiss()} autoFocus>
             <ArrowLeft size={19} aria-hidden="true" /> <span>Back</span>
           </button>
           <div className="reader-switch" role="group" aria-label="Reading view">
@@ -162,7 +151,7 @@ export function ReaderModal({
               </button>
               <button type="button" onClick={() => {
                 if (archived) onUnarchive(article);
-                else { onArchive(article); onClose(); }
+                else dismiss(() => { onArchive(article); onClose(); });
               }}>
                 <ArchiveIcon size={17} aria-hidden="true" /> {archived ? 'Move to inbox' : 'Archive'}
               </button>
@@ -209,7 +198,7 @@ export function ReaderModal({
               Original <ArrowUpRight size={15} aria-hidden="true" />
             </a>
           </div>
-          <div className="reader-progress" aria-hidden="true"><span style={{ width: `${progress}%` }} /></div>
+          <div className="reader-progress" aria-hidden="true"><span style={{ transform: `scaleX(${progress})` }} /></div>
           <div className="reader-scroll" tabIndex={0} role="region" aria-label="Article text" ref={scroll} onScroll={updateProgress}>
             <article className="reader-column">
               <h1 id={view === 'reader' ? 'reader-title' : undefined}>{article.title}</h1>
