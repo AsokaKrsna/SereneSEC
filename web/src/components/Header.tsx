@@ -1,5 +1,6 @@
 import { Archive, Bookmark, Inbox, Keyboard, LayoutList, Moon, RefreshCw, Rss, Settings2, Star, Sun } from 'lucide-react';
 import type { InboxTab } from '../types';
+import { isAiLibrary } from '../library';
 import { ActionMenu } from './ActionMenu';
 
 export const readingSections = {
@@ -31,7 +32,10 @@ export function Header({
       <div className="masthead-inner">
         <div className="brand">
           <img className="brand-mark" src="/serenesec-logo-96.png" width={36} height={36} alt="" />
-          <span>SereneSec</span>
+          <nav className="library-switch" aria-label="Choose a library">
+            <a href="/" aria-current={isAiLibrary ? undefined : 'page'}>SereneSec</a>
+            <a href="/ai" aria-current={isAiLibrary ? 'page' : undefined}>SereneAI</a>
+          </nav>
         </div>
         <div className="masthead-actions">
           <button type="button" className="quiet-button sources-button" onClick={onOpenSourceManager}>

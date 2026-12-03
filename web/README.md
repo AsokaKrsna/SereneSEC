@@ -1,58 +1,37 @@
-# SereneSec Web
+# SereneSec and SereneAI Web
 
-> High-signal, distraction-free security & Web3 threat intelligence platform. Zero-cost, local-first, privacy-respecting client for desktop, mobile, and web.
+The responsive web app is the supported SereneSec experience. The Android app and its specifications are obsolete and retained as historical reference.
 
-## Architecture
+| Route | Library |
+| --- | --- |
+| `/` | SereneSec, cybersecurity news, advisories, and research |
+| `/ai` | SereneAI, AI project releases, developer workflows, and research tools |
 
-- **Local-First & Zero-Cost**: Powered entirely by Dexie.js (IndexedDB). No backend database, zero telemetry, zero ongoing server bills.
-- **Edge CORS Proxy**: Includes native Edge Functions for **Netlify** (`netlify/edge-functions/feed.ts`), **Cloudflare Pages** (`functions/api/feed.ts`), and **Vercel** (`api/feed.ts`) running globally to fetch XML/RSS/Atom feeds and sanitize WebViews without browser CORS blocks.
-- **Anti-Frame-Busting WebView**: Built-in anti-hijack proxy protection defuses frame-busting scripts (`window.top` overrides), uncloaks CSS, and presents a fallback shield card for bot-restricted sites.
-- **Distraction-Free Reader Mode**: Integrated Mozilla Readability engine with DOMPurify sanitization.
-- **Anti-Doomscroll Design**: Categorized into high-signal domains with an unread queue, calm empty states ("All caught up"), and threat badge pills (CVE identifiers, CISA advisories, 0-day alerts, DeFi exploits).
-- **OPML 2.0 Interoperability**: 1-to-1 sync and backup compatibility with the SereneSec Android application.
-- **Keyboard First**: Vim/Superhuman shortcuts (`j`/`k`, `Enter`, `s`, `b`, `e`, `/`, `t`, `v`, `?`).
+The masthead links switch libraries. Both routes use the same React reader, search, sorting, topic filters, and source manager. Each library stores its sources, saved articles, favorites, and reading history in its own IndexedDB database. Appearance, density, sort order, and Inbox read visibility also persist by library. Reader font settings are shared.
 
----
+## Feeds
 
-## 🚀 One-Click Free Deployment
+- SereneSec’s defaults live in [sources_default.json](src/assets/sources_default.json).
+- SereneAI’s catalog lives in [sources_ai.json](src/assets/sources_ai.json). It contains 64 official GitHub Atom release feeds across Models, Research, Tools, Learning, and Evaluation & safety. Sixteen are enabled on a new install. Enable more or add publisher feeds in **Sources**.
+- With the development server running on port 3000, run `python3 scripts/check-ai-feeds.py` from `web` to verify that each configured AI feed responds and returns entries. Use a stable ID, a brief description, and an appropriate topic. Keep high-volume sources optional by default.
+- Use **Sources → Import / export** to move subscriptions with OPML. Restoring defaults keeps custom subscriptions.
 
-SereneSec Web is fully configured to deploy on **Netlify**, **Cloudflare Pages**, or **Vercel** for **$0/month**.
+## Local development
 
-### Option A: Deploy to Netlify (Recommended)
+    npm ci
+    npm run dev
+    npm run build
 
-1. Log in to [Netlify](https://app.netlify.com/) and click **"Add new site"** &rarr; **"Import an existing project"** &rarr; **GitHub**.
-2. Select your **`AsokaKrsna/SereneSEC`** repository.
-3. In the configuration:
-   - **Base directory**: `web`
-   - **Build command**: `npm run build` (auto-detected via `netlify.toml`)
-   - **Publish directory**: `dist` (auto-detected via `netlify.toml`)
-4. Click **Deploy SereneSec**.
-5. Netlify will auto-deploy the site and activate the Deno-powered Edge Function (`/api/feed`) with **1,000,000 free invocations/month** and **100 GB free bandwidth**.
+The Vite development server exposes `/`, `/ai`, and the development feed proxy at `/api/feed`. `npm run preview` serves the built UI. A deployed edge handler or development server is needed for live feed requests.
 
-### Option B: Deploy to Cloudflare Pages
+## Deployment
 
-1. Go to the [Cloudflare Dashboard](https://dash.cloudflare.com/) &rarr; **Workers & Pages** &rarr; **Create application** &rarr; **Pages** &rarr; **Connect to Git**.
-2. Select your `AsokaKrsna/SereneSEC` repository.
-3. In the build settings:
-   - **Root Directory**: `web`
-   - **Framework preset**: `Vite`
-   - **Build command**: `npm run build`
-   - **Build output directory**: `dist`
-4. Click **Save and Deploy**. Cloudflare automatically deploys `functions/api/feed.ts` with unlimited static asset storage and 100,000 free requests per day.
+For Netlify, connect the GitHub repository and use `web` as the base directory. The [Netlify config](netlify.toml) runs `npm run build`, publishes `dist`, routes `/api/feed` to the edge function, and serves the app on direct visits to either library. Use branch deploy settings to preview changes before publishing to production.
 
-### Option C: Deploy to Vercel
+The repository also includes feed handlers for Cloudflare Pages and Vercel. Set the project root to `web`, the build command to `npm run build`, and the output directory to `dist`.
 
-1. Log in to [Vercel](https://vercel.com) and click **"Add New Project"** &rarr; **"Import"** next to `SereneSEC`.
-2. Set **Root Directory** to `web` and click **Deploy**. Vercel uses `api/feed.ts`.
+After deployment, open both routes directly, check the library switch and active theme, and refresh a feed to verify the edge handler.
 
----
+## Screenshots and contributions
 
-## Local Development
-
-```bash
-cd web
-npm install
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) in your browser. Local Vite dev middleware transparently mocks the edge feed proxy.
+See the [project README](../README.md) for desktop and mobile screenshots. All kinds of contributions are welcome. [Repository](https://github.com/AsokaKrsna/SereneSEC)

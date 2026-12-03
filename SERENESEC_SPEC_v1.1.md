@@ -2,6 +2,8 @@
 ## Distraction-Free Cybersecurity Reading Platform
 ### Product & Technical Specification – v1.1
 
+> Historical Android specification. The mobile app is obsolete. See the [web documentation](web/README.md) for the supported app.
+
 ---
 
 ## 1. Project Overview

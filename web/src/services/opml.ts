@@ -1,6 +1,6 @@
 import type { Source, Category, SourceType } from '../types';
 
-export function exportToOpml(sources: Source[]): string {
+export function exportToOpml(sources: Source[], libraryName = 'SereneSec'): string {
   const grouped = sources.reduce((acc, source) => {
     const cat = source.category || 'NEWS';
     if (!acc[cat]) acc[cat] = [];
@@ -11,7 +11,7 @@ export function exportToOpml(sources: Source[]): string {
   let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
   xml += `<opml version="2.0">\n`;
   xml += `  <head>\n`;
-  xml += `    <title>SereneSec Feeds Export</title>\n`;
+  xml += `    <title>${escapeXml(libraryName)} Feeds Export</title>\n`;
   xml += `  </head>\n`;
   xml += `  <body>\n`;
 

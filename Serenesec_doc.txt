@@ -2,6 +2,8 @@ SERENESEC (OSR-01)
 Distraction-Free Cybersecurity Reading Platform
 Product & Technical Specification – v1.0
 
+Historical Android specification. The mobile app is obsolete. See web/README.md for the supported browser app.
+
 1. Project Overview
 Project Name
 

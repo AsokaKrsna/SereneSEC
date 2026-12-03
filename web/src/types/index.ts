@@ -3,6 +3,8 @@ export type SourceType = 'RSS' | 'ATOM' | 'GITHUB' | 'API';
 export type Category =
   | 'NEWS'
   | 'TOOLS'
+  | 'MODELS'
+  | 'SAFETY'
   | 'CVE'
   | 'RESEARCH'
   | 'THREAT_INTEL'

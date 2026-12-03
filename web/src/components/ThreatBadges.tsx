@@ -7,6 +7,8 @@ interface ThreatBadgesProps {
 
 export const categoryLabels: Record<Category, string> = {
   NEWS: 'News',
+  MODELS: 'Models',
+  SAFETY: 'Evaluation & safety',
   TOOLS: 'Tools',
   CVE: 'CVE',
   RESEARCH: 'Research',

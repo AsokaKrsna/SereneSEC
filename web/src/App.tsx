@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import type { Article, Category, InboxReadMode, InboxTab, SortOption, Source } from './types';
 import { db } from './db';
+import { libraryKey, repositoryUrl } from './library';
 import { fetchFeedXml } from './services/feedFetcher';
 import { feedRequestUrl, parseFeedXml } from './services/feedParser';
 import { Header, LibraryNavigation, readingSections } from './components/Header';
@@ -11,11 +12,11 @@ import { ReaderModal } from './components/ReaderModal';
 import { SourceManagerModal } from './components/SourceManagerModal';
 import { ShortcutsModal } from './components/ShortcutsModal';
 import { EmptyState } from './components/EmptyState';
-import { AlertCircle, CheckCheck, ChevronLeft, ChevronRight, LayoutGrid, List, Search, X } from 'lucide-react';
+import { AlertCircle, ArrowUpRight, CheckCheck, ChevronLeft, ChevronRight, LayoutGrid, List, Search, X } from 'lucide-react';
 
 const pageSize = 48;
-const sortStorageKey = 'serenesec_sort';
-const readModeKey = 'serenesec_inbox_read_mode';
+const sortStorageKey = `${libraryKey}_sort`;
+const readModeKey = `${libraryKey}_inbox_read_mode`;
 const articleCollator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
 
 export const App: React.FC = () => {
@@ -43,14 +44,14 @@ export const App: React.FC = () => {
 
   // Theme state: dark / light
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
-    const saved = localStorage.getItem('serenesec_theme');
+    const saved = localStorage.getItem(`${libraryKey}_theme`);
     if (saved === 'dark' || saved === 'light') return saved;
     return 'dark';
   });
 
   // Layout density: comfortable (cards) vs compact (list)
   const [isCompact, setIsCompact] = useState<boolean>(() => {
-    return localStorage.getItem('serenesec_compact') === 'true';
+    return localStorage.getItem(`${libraryKey}_compact`) === 'true';
   });
 
   // Active highlighted article index for keyboard navigation
@@ -66,12 +67,14 @@ export const App: React.FC = () => {
     } else {
       document.documentElement.classList.remove('dark');
     }
-    localStorage.setItem('serenesec_theme', theme);
+    localStorage.setItem(`${libraryKey}_theme`, theme);
+    const ground = getComputedStyle(document.documentElement).getPropertyValue('--ground').trim();
+    if (ground) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', ground);
   }, [theme]);
 
   // Persist compact mode
   useEffect(() => {
-    localStorage.setItem('serenesec_compact', String(isCompact));
+    localStorage.setItem(`${libraryKey}_compact`, String(isCompact));
   }, [isCompact]);
 
   // Load articles from Dexie IndexedDB
@@ -181,7 +184,13 @@ export const App: React.FC = () => {
   // Initial initialization
   useEffect(() => {
     const init = async () => {
-      await db.initializeDefaults();
+      try {
+        await db.initializeDefaults();
+      } catch (error) {
+        console.error('Could not initialize feeds:', error);
+        setSyncIssue('Could not open your feed library. Reload to try again.');
+        return;
+      }
 
       // Clean up any stale malformed XML errors from previous proxy runs
       const allSrcs = await db.sources.toArray();
@@ -567,6 +576,12 @@ export const App: React.FC = () => {
             </nav>
           )}
         </main>
+        <footer className="library-contribute">
+          <a href={repositoryUrl} className="quiet-button">
+            Contribute <ArrowUpRight size={16} aria-hidden="true" />
+          </a>
+          <p>All kinds of contributions are welcome.</p>
+        </footer>
       </div>
 
       {selectedArticle && (

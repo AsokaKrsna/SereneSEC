@@ -15,34 +15,13 @@ import { UtilityDialog } from './UtilityDialog';
 import { categoryLabels } from './ThreatBadges';
 import { discoverFeed } from '../services/feedDiscovery';
 import { exportToOpml, parseOpml } from '../services/opml';
-import defaultSourcesData from '../assets/sources_default.json';
+import { isAiLibrary, libraryCategories, libraryKey, libraryName } from '../library';
 
 interface SourceManagerModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSourcesUpdated: () => void;
 }
-
-const CATEGORIES: Category[] = [
-  'NEWS',
-  'BLOCKCHAIN',
-  'CVE',
-  'THREAT_INTEL',
-  'RESEARCH',
-  'TOOLS',
-  'MALWARE',
-  'EXPLOITS',
-  'GOV_ADVISORY',
-  'WRITEUPS',
-  'CLOUD',
-  'DEFENSE',
-  'TRADECRAFT',
-  'INCIDENTS',
-  'PODCAST',
-  'LEARNING',
-  'PROGRAMS',
-  'CONFERENCE',
-];
 
 export const SourceManagerModal: React.FC<SourceManagerModalProps> = ({
   isOpen,
@@ -164,12 +143,12 @@ export const SourceManagerModal: React.FC<SourceManagerModalProps> = ({
 
   const handleExportOpml = async () => {
     const allSources = await db.sources.toArray();
-    const xml = exportToOpml(allSources);
+    const xml = exportToOpml(allSources, libraryName);
     const blob = new Blob([xml], { type: 'text/xml' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'serenesec_sources.opml';
+    a.download = `${libraryKey}_sources.opml`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -189,26 +168,19 @@ export const SourceManagerModal: React.FC<SourceManagerModalProps> = ({
         return;
       }
 
-      for (const item of parsed) {
-        const existing = await db.sources.where('url').equals(item.url).first();
-        if (!existing) {
-          await db.sources.add({
-            id: `opml_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
-            name: item.name,
-            url: item.url,
-            type: item.type,
-            category: item.category,
-            isEnabled: true,
-            isBuiltIn: false,
-            errorCount: 0,
-            successCount: 0,
-            totalArticlesFetched: 0,
-          });
-        }
-      }
+      const added = await db.transaction('rw', db.sources, async () => {
+        const knownUrls = new Set((await db.sources.toArray()).map((source) => source.url));
+        const newFeeds = parsed.filter((source) => {
+          if (knownUrls.has(source.url)) return false;
+          knownUrls.add(source.url);
+          return true;
+        });
+        await db.sources.bulkAdd(newFeeds);
+        return newFeeds.length;
+      });
 
       await loadSources();
-      setStatusMessage(`Imported ${parsed.length} feeds from OPML.`);
+      setStatusMessage(added ? `Imported ${added} ${added === 1 ? 'feed' : 'feeds'} from OPML.` : 'These feeds are already in your library.');
       onSourcesUpdated();
     } catch (err) {
       setStatusMessage('Failed to parse OPML file.');
@@ -217,26 +189,20 @@ export const SourceManagerModal: React.FC<SourceManagerModalProps> = ({
   };
 
   const handleResetDefaults = async () => {
-    if (!window.confirm('Reset all sources to SereneSec defaults? Custom sources will be retained.')) {
+    if (!window.confirm(`Restore ${libraryName}’s built-in feeds? Your custom feeds will stay.`)) {
       return;
     }
 
-    const defaultIds = new Set(defaultSourcesData.sources.map((s: any) => s.id));
-    const customSources = (await db.sources.toArray()).filter((s) => !defaultIds.has(s.id));
-
-    await db.sources.clear();
-    await db.initializeDefaults();
-
-    if (customSources.length > 0) {
-      await db.sources.bulkAdd(customSources);
-    }
-
+    await db.restoreBuiltInSources();
     await loadSources();
     setStatusMessage('Built-in sources restored to default.');
     onSourcesUpdated();
   };
 
-  const filteredSources = sources.filter((source) => `${source.name} ${source.url}`.toLowerCase().includes(sourceQuery.trim().toLowerCase()));
+  const sourceSearch = sourceQuery.trim().toLowerCase();
+  const filteredSources = sources.filter(({ name, url, category, description }) =>
+    [name, url, categoryLabels[category] ?? category, description].some((value) => value?.toLowerCase().includes(sourceSearch))
+  );
   const enabledCount = sources.filter((source) => source.isEnabled).length;
 
   return (
@@ -277,6 +243,7 @@ export const SourceManagerModal: React.FC<SourceManagerModalProps> = ({
                   <div className="source-row-info">
                     <strong>{source.name}</strong>
                     <span>{categoryLabels[source.category] ?? source.category}</span>
+                    {isAiLibrary && source.description && <span>{source.description}</span>}
                     <span className="source-url" title={source.url}>{source.url}</span>
                     {!!source.errorCount && (
                       <span className="source-warning"><AlertCircle size={14} aria-hidden="true" />{source.lastErrorMessage || 'Could not refresh'}</span>
@@ -320,7 +287,7 @@ export const SourceManagerModal: React.FC<SourceManagerModalProps> = ({
               <div>
                 <label htmlFor={`${fieldId}-category`}>Topic</label>
                 <select className="source-field" id={`${fieldId}-category`} value={newCategory} onChange={(event) => setNewCategory(event.target.value as Category)}>
-                  {CATEGORIES.map((category) => <option key={category} value={category}>{categoryLabels[category]}</option>)}
+                  {libraryCategories.map((category) => <option key={category} value={category}>{categoryLabels[category]}</option>)}
                 </select>
               </div>
               <div>
@@ -350,7 +317,7 @@ export const SourceManagerModal: React.FC<SourceManagerModalProps> = ({
             </section>
             <section>
               <h3>Restore built-in feeds</h3>
-              <p>Reset the built-in subscriptions to SereneSec’s defaults.</p>
+              <p>Reset the built-in subscriptions to {libraryName}’s defaults.</p>
               <button type="button" className="quiet-button" onClick={handleResetDefaults}><RefreshCw size={16} aria-hidden="true" /> Restore defaults</button>
             </section>
           </div>

@@ -1,6 +1,6 @@
 import Dexie, { type Table } from 'dexie';
 import type { Article, Source, Tag, Bookmark } from '../types';
-import defaultSourcesData from '../assets/sources_default.json';
+import { builtInSources, isAiLibrary } from '../library';
 
 const retiredUrls: Record<string, string> = {
   'rekt-news': 'https://rekt.news/feed/',
@@ -16,7 +16,7 @@ export class SereneSecDatabase extends Dexie {
   bookmarks!: Table<Bookmark, string>;
 
   constructor() {
-    super('SereneSecDatabase');
+    super(isAiLibrary ? 'SereneAIDatabase' : 'SereneSecDatabase');
 
     this.version(1).stores({
       articles: 'id, sourceId, category, state, publishedDate, isFavorite, isSavedForLater, createdAt',
@@ -26,14 +26,14 @@ export class SereneSecDatabase extends Dexie {
     });
     this.version(2).stores({}).upgrade(async (transaction) => {
       const sources = transaction.table<Source, string>('sources');
-      for (const replacement of defaultSourcesData.sources) {
+      for (const replacement of builtInSources) {
         const previousUrl = retiredUrls[replacement.id];
         if (!previousUrl) continue;
         const current = await sources.get(replacement.id);
         if (!current?.isBuiltIn || current.url !== previousUrl) continue;
         await sources.update(current.id, {
           url: replacement.url,
-          type: replacement.type as Source['type'],
+          type: replacement.type,
           errorCount: 0,
           lastErrorTime: undefined,
           lastErrorMessage: undefined,
@@ -43,30 +43,30 @@ export class SereneSecDatabase extends Dexie {
   }
 
   async initializeDefaults() {
-    const count = await this.sources.count();
-    if (count > 0) return;
+    await this.transaction('rw', this.sources, async () => {
+      if (await this.sources.count()) return;
+      await this.sources.bulkAdd(this.defaultSourceRecords());
+    });
+  }
 
-    try {
-      const sourcesToInsert: Source[] = defaultSourcesData.sources.map((raw: any) => ({
-        id: raw.id,
-        name: raw.name,
-        url: raw.url,
-        type: raw.type as Source['type'],
-        category: raw.category as Source['category'],
-        isEnabled: true,
-        isBuiltIn: true,
-        errorCount: 0,
-        successCount: 0,
-        totalArticlesFetched: 0,
-        description: raw.description,
-        iconUrl: raw.iconUrl,
-      }));
+  async restoreBuiltInSources() {
+    await this.transaction('rw', this.sources, async () => {
+      const existing = await this.sources.toArray();
+      const customIds = new Set(existing.filter((source) => !source.isBuiltIn).map((source) => source.id));
+      await this.sources.bulkDelete(existing.filter((source) => source.isBuiltIn).map((source) => source.id));
+      await this.sources.bulkAdd(this.defaultSourceRecords().filter((source) => !customIds.has(source.id)));
+    });
+  }
 
-      await this.sources.bulkAdd(sourcesToInsert);
-      console.log(`Initialized ${sourcesToInsert.length} built-in security sources into IndexedDB`);
-    } catch (err) {
-      console.error('Failed to initialize default sources into IndexedDB:', err);
-    }
+  private defaultSourceRecords(): Source[] {
+    return builtInSources.map(({ enabledByDefault, ...source }) => ({
+      ...source,
+      isEnabled: enabledByDefault ?? true,
+      isBuiltIn: true,
+      errorCount: 0,
+      successCount: 0,
+      totalArticlesFetched: 0,
+    }));
   }
 }
 

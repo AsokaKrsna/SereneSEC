@@ -1,0 +1,580 @@
+{
+  "sources": [
+    {
+      "id": "ai-openai-openai-python",
+      "name": "OpenAI Python SDK",
+      "url": "https://github.com/openai/openai-python/releases.atom",
+      "type": "GITHUB",
+      "category": "MODELS",
+      "description": "OpenAI API releases and SDK changes",
+      "enabledByDefault": true
+    },
+    {
+      "id": "ai-anthropics-anthropic-sdk-python",
+      "name": "Anthropic Python SDK",
+      "url": "https://github.com/anthropics/anthropic-sdk-python/releases.atom",
+      "type": "GITHUB",
+      "category": "MODELS",
+      "description": "Claude API releases and SDK changes",
+      "enabledByDefault": true
+    },
+    {
+      "id": "ai-googleapis-python-genai",
+      "name": "Google Gen AI SDK",
+      "url": "https://github.com/googleapis/python-genai/releases.atom",
+      "type": "GITHUB",
+      "category": "MODELS",
+      "description": "Gemini and Vertex AI SDK releases",
+      "enabledByDefault": true
+    },
+    {
+      "id": "ai-mistralai-client-python",
+      "name": "Mistral AI SDK",
+      "url": "https://github.com/mistralai/client-python/releases.atom",
+      "type": "GITHUB",
+      "category": "MODELS",
+      "description": "Mistral API updates and Python examples",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-cohere-ai-cohere-python",
+      "name": "Cohere Python SDK",
+      "url": "https://github.com/cohere-ai/cohere-python/releases.atom",
+      "type": "GITHUB",
+      "category": "MODELS",
+      "description": "Cohere generation, retrieval, and reranking updates",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-huggingface-transformers",
+      "name": "Hugging Face Transformers",
+      "url": "https://github.com/huggingface/transformers/releases.atom",
+      "type": "GITHUB",
+      "category": "MODELS",
+      "description": "Model integrations and inference support",
+      "enabledByDefault": true
+    },
+    {
+      "id": "ai-huggingface-huggingface_hub",
+      "name": "Hugging Face Hub",
+      "url": "https://github.com/huggingface/huggingface_hub/releases.atom",
+      "type": "GITHUB",
+      "category": "MODELS",
+      "description": "Publishing, discovery, and serving tools",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-huggingface-diffusers",
+      "name": "Hugging Face Diffusers",
+      "url": "https://github.com/huggingface/diffusers/releases.atom",
+      "type": "GITHUB",
+      "category": "MODELS",
+      "description": "Open image, video, and audio generation models",
+      "enabledByDefault": true
+    },
+    {
+      "id": "ai-ml-explore-mlx-lm",
+      "name": "Apple MLX LM",
+      "url": "https://github.com/ml-explore/mlx-lm/releases.atom",
+      "type": "GITHUB",
+      "category": "MODELS",
+      "description": "Local language models on Apple silicon",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-ollama-ollama",
+      "name": "Ollama",
+      "url": "https://github.com/ollama/ollama/releases.atom",
+      "type": "GITHUB",
+      "category": "MODELS",
+      "description": "Run open models on a personal computer",
+      "enabledByDefault": true
+    },
+    {
+      "id": "ai-ggml-org-llama.cpp",
+      "name": "llama.cpp",
+      "url": "https://github.com/ggml-org/llama.cpp/releases.atom",
+      "type": "GITHUB",
+      "category": "MODELS",
+      "description": "Efficient local model inference",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-vllm-project-vllm",
+      "name": "vLLM",
+      "url": "https://github.com/vllm-project/vllm/releases.atom",
+      "type": "GITHUB",
+      "category": "MODELS",
+      "description": "High-throughput model serving",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-sgl-project-sglang",
+      "name": "SGLang",
+      "url": "https://github.com/sgl-project/sglang/releases.atom",
+      "type": "GITHUB",
+      "category": "MODELS",
+      "description": "Serving and constrained generation",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-nvidia-tensorrt-llm",
+      "name": "NVIDIA TensorRT-LLM",
+      "url": "https://github.com/NVIDIA/TensorRT-LLM/releases.atom",
+      "type": "GITHUB",
+      "category": "MODELS",
+      "description": "GPU inference and model support",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-huggingface-lerobot",
+      "name": "Hugging Face LeRobot",
+      "url": "https://github.com/huggingface/lerobot/releases.atom",
+      "type": "GITHUB",
+      "category": "RESEARCH",
+      "description": "Open robotics datasets and models",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-jax-ml-jax",
+      "name": "JAX",
+      "url": "https://github.com/jax-ml/jax/releases.atom",
+      "type": "GITHUB",
+      "category": "RESEARCH",
+      "description": "Accelerated numerical computing research",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-keras-team-keras",
+      "name": "Keras",
+      "url": "https://github.com/keras-team/keras/releases.atom",
+      "type": "GITHUB",
+      "category": "RESEARCH",
+      "description": "Deep learning models and training APIs",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-huggingface-peft",
+      "name": "Hugging Face PEFT",
+      "url": "https://github.com/huggingface/peft/releases.atom",
+      "type": "GITHUB",
+      "category": "RESEARCH",
+      "description": "Parameter-efficient fine-tuning methods",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-huggingface-trl",
+      "name": "Hugging Face TRL",
+      "url": "https://github.com/huggingface/trl/releases.atom",
+      "type": "GITHUB",
+      "category": "RESEARCH",
+      "description": "Post-training and alignment techniques",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-huggingface-accelerate",
+      "name": "Hugging Face Accelerate",
+      "url": "https://github.com/huggingface/accelerate/releases.atom",
+      "type": "GITHUB",
+      "category": "RESEARCH",
+      "description": "Distributed training and inference",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-deepspeedai-deepspeed",
+      "name": "Microsoft DeepSpeed",
+      "url": "https://github.com/deepspeedai/DeepSpeed/releases.atom",
+      "type": "GITHUB",
+      "category": "RESEARCH",
+      "description": "Distributed training and optimization",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-huggingface-datasets",
+      "name": "Hugging Face Datasets",
+      "url": "https://github.com/huggingface/datasets/releases.atom",
+      "type": "GITHUB",
+      "category": "RESEARCH",
+      "description": "Open datasets and evaluation data pipelines",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-eleutherai-lm-evaluation-harness",
+      "name": "EleutherAI Evaluation Harness",
+      "url": "https://github.com/EleutherAI/lm-evaluation-harness/releases.atom",
+      "type": "GITHUB",
+      "category": "RESEARCH",
+      "description": "Reproducible model evaluation",
+      "enabledByDefault": true
+    },
+    {
+      "id": "ai-stanfordnlp-dspy",
+      "name": "Stanford DSPy",
+      "url": "https://github.com/stanfordnlp/dspy/releases.atom",
+      "type": "GITHUB",
+      "category": "RESEARCH",
+      "description": "Programming and optimizing language model workflows",
+      "enabledByDefault": true
+    },
+    {
+      "id": "ai-stanford-crfm-helm",
+      "name": "Stanford HELM",
+      "url": "https://github.com/stanford-crfm/helm/releases.atom",
+      "type": "GITHUB",
+      "category": "RESEARCH",
+      "description": "Transparent multi-metric model evaluation",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-lightning-ai-litgpt",
+      "name": "Lightning LitGPT",
+      "url": "https://github.com/Lightning-AI/litgpt/releases.atom",
+      "type": "GITHUB",
+      "category": "RESEARCH",
+      "description": "Open model training and fine-tuning",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-huggingface-safetensors",
+      "name": "Hugging Face Safetensors",
+      "url": "https://github.com/safetensors/safetensors/releases.atom",
+      "type": "GITHUB",
+      "category": "RESEARCH",
+      "description": "Safe tensor serialization for open models",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-langchain-ai-langchain",
+      "name": "LangChain",
+      "url": "https://github.com/langchain-ai/langchain/releases.atom",
+      "type": "GITHUB",
+      "category": "TOOLS",
+      "description": "Build model-powered applications",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-langchain-ai-langgraph",
+      "name": "LangGraph",
+      "url": "https://github.com/langchain-ai/langgraph/releases.atom",
+      "type": "GITHUB",
+      "category": "TOOLS",
+      "description": "Stateful AI workflows",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-run-llama-llama_index",
+      "name": "LlamaIndex",
+      "url": "https://github.com/run-llama/llama_index/releases.atom",
+      "type": "GITHUB",
+      "category": "TOOLS",
+      "description": "Data connectors and retrieval applications",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-deepset-ai-haystack",
+      "name": "Haystack",
+      "url": "https://github.com/deepset-ai/haystack/releases.atom",
+      "type": "GITHUB",
+      "category": "TOOLS",
+      "description": "Composable retrieval and search pipelines",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-microsoft-semantic-kernel",
+      "name": "Semantic Kernel",
+      "url": "https://github.com/microsoft/semantic-kernel/releases.atom",
+      "type": "GITHUB",
+      "category": "TOOLS",
+      "description": "Microsoft framework for integrating models",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-pydantic-pydantic-ai",
+      "name": "Pydantic AI",
+      "url": "https://github.com/pydantic/pydantic-ai/releases.atom",
+      "type": "GITHUB",
+      "category": "TOOLS",
+      "description": "Typed Python model integrations",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-openai-openai-agents-python",
+      "name": "OpenAI Agents SDK",
+      "url": "https://github.com/openai/openai-agents-python/releases.atom",
+      "type": "GITHUB",
+      "category": "TOOLS",
+      "description": "OpenAI agent framework releases",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-google-adk-python",
+      "name": "Google Agent Development Kit",
+      "url": "https://github.com/google/adk-python/releases.atom",
+      "type": "GITHUB",
+      "category": "TOOLS",
+      "description": "Google developer framework for agents",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-berriai-litellm",
+      "name": "LiteLLM",
+      "url": "https://github.com/BerriAI/litellm/releases.atom",
+      "type": "GITHUB",
+      "category": "TOOLS",
+      "description": "Open model API routing and cost controls",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-vercel-ai",
+      "name": "Vercel AI SDK",
+      "url": "https://github.com/vercel/ai/releases.atom",
+      "type": "GITHUB",
+      "category": "TOOLS",
+      "description": "Build streaming AI interfaces",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-open-webui-open-webui",
+      "name": "Open WebUI",
+      "url": "https://github.com/open-webui/open-webui/releases.atom",
+      "type": "GITHUB",
+      "category": "TOOLS",
+      "description": "Self-hosted interface for local models",
+      "enabledByDefault": true
+    },
+    {
+      "id": "ai-gradio-app-gradio",
+      "name": "Hugging Face Gradio",
+      "url": "https://github.com/gradio-app/gradio/releases.atom",
+      "type": "GITHUB",
+      "category": "TOOLS",
+      "description": "Turn AI code into browser demos",
+      "enabledByDefault": true
+    },
+    {
+      "id": "ai-streamlit-streamlit",
+      "name": "Streamlit",
+      "url": "https://github.com/streamlit/streamlit/releases.atom",
+      "type": "GITHUB",
+      "category": "TOOLS",
+      "description": "Build and share interactive data apps",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-marimo-team-marimo",
+      "name": "Marimo",
+      "url": "https://github.com/marimo-team/marimo/releases.atom",
+      "type": "GITHUB",
+      "category": "TOOLS",
+      "description": "Reactive notebooks and AI experimentation",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-chroma-core-chroma",
+      "name": "Chroma",
+      "url": "https://github.com/chroma-core/chroma/releases.atom",
+      "type": "GITHUB",
+      "category": "TOOLS",
+      "description": "Open-source retrieval database",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-simonw-llm",
+      "name": "Simon Willison’s LLM",
+      "url": "https://github.com/simonw/llm/releases.atom",
+      "type": "GITHUB",
+      "category": "LEARNING",
+      "description": "Command-line tools for exploring language models",
+      "enabledByDefault": true
+    },
+    {
+      "id": "ai-aider-ai-aider",
+      "name": "Aider",
+      "url": "https://github.com/Aider-AI/aider/releases.atom",
+      "type": "GITHUB",
+      "category": "LEARNING",
+      "description": "AI-assisted coding with Git",
+      "enabledByDefault": true
+    },
+    {
+      "id": "ai-continuedev-continue",
+      "name": "Continue",
+      "url": "https://github.com/continuedev/continue/releases.atom",
+      "type": "GITHUB",
+      "category": "LEARNING",
+      "description": "Open IDE tools for AI-assisted coding",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-cline-cline",
+      "name": "Cline",
+      "url": "https://github.com/cline/cline/releases.atom",
+      "type": "GITHUB",
+      "category": "LEARNING",
+      "description": "AI development workflows in editors",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-openhands-openhands",
+      "name": "OpenHands",
+      "url": "https://github.com/OpenHands/OpenHands/releases.atom",
+      "type": "GITHUB",
+      "category": "LEARNING",
+      "description": "Open-source software development assistance",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-openinterpreter-open-interpreter",
+      "name": "Open Interpreter",
+      "url": "https://github.com/openinterpreter/openinterpreter/releases.atom",
+      "type": "GITHUB",
+      "category": "LEARNING",
+      "description": "Experiment with local natural-language tooling",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-jupyterlab-jupyterlab",
+      "name": "JupyterLab",
+      "url": "https://github.com/jupyterlab/jupyterlab/releases.atom",
+      "type": "GITHUB",
+      "category": "LEARNING",
+      "description": "Notebooks for experiments and coursework",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-huggingface-smolagents",
+      "name": "Hugging Face Smolagents",
+      "url": "https://github.com/huggingface/smolagents/releases.atom",
+      "type": "GITHUB",
+      "category": "LEARNING",
+      "description": "Small Python examples for building agent workflows",
+      "enabledByDefault": true
+    },
+    {
+      "id": "ai-567-labs-instructor",
+      "name": "Instructor",
+      "url": "https://github.com/567-labs/instructor/releases.atom",
+      "type": "GITHUB",
+      "category": "LEARNING",
+      "description": "Hands-on structured output in Python",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-axolotl-ai-cloud-axolotl",
+      "name": "Axolotl",
+      "url": "https://github.com/axolotl-ai-cloud/axolotl/releases.atom",
+      "type": "GITHUB",
+      "category": "LEARNING",
+      "description": "Practical fine-tuning recipes",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-hiyouga-llama-factory",
+      "name": "LLaMA Factory",
+      "url": "https://github.com/hiyouga/LlamaFactory/releases.atom",
+      "type": "GITHUB",
+      "category": "LEARNING",
+      "description": "Fine-tune open models with a unified interface",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-unslothai-unsloth",
+      "name": "Unsloth",
+      "url": "https://github.com/unslothai/unsloth/releases.atom",
+      "type": "GITHUB",
+      "category": "LEARNING",
+      "description": "Accessible model fine-tuning workflows",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-langgenius-dify",
+      "name": "Dify",
+      "url": "https://github.com/langgenius/dify/releases.atom",
+      "type": "GITHUB",
+      "category": "LEARNING",
+      "description": "Build and test AI workflows visually",
+      "enabledByDefault": true
+    },
+    {
+      "id": "ai-huggingface-evaluate",
+      "name": "Hugging Face Evaluate",
+      "url": "https://github.com/huggingface/evaluate/releases.atom",
+      "type": "GITHUB",
+      "category": "SAFETY",
+      "description": "Reusable model evaluation metrics",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-ukgovernmentbeis-inspect_ai",
+      "name": "Inspect AI",
+      "url": "https://github.com/UKGovernmentBEIS/inspect_ai/releases.atom",
+      "type": "GITHUB",
+      "category": "SAFETY",
+      "description": "Structured evaluation of language models",
+      "enabledByDefault": true
+    },
+    {
+      "id": "ai-guardrails-ai-guardrails",
+      "name": "Guardrails AI",
+      "url": "https://github.com/guardrails-ai/guardrails/releases.atom",
+      "type": "GITHUB",
+      "category": "SAFETY",
+      "description": "Validate outputs from language models",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-promptfoo-promptfoo",
+      "name": "Promptfoo",
+      "url": "https://github.com/promptfoo/promptfoo/releases.atom",
+      "type": "GITHUB",
+      "category": "SAFETY",
+      "description": "Regression tests for model prompts and responses",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-confident-ai-deepeval",
+      "name": "DeepEval",
+      "url": "https://github.com/confident-ai/deepeval/releases.atom",
+      "type": "GITHUB",
+      "category": "SAFETY",
+      "description": "Evaluate language model applications",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-explodinggradients-ragas",
+      "name": "Ragas",
+      "url": "https://github.com/vibrantlabsai/ragas/releases.atom",
+      "type": "GITHUB",
+      "category": "SAFETY",
+      "description": "Measure retrieval quality and groundedness",
+      "enabledByDefault": true
+    },
+    {
+      "id": "ai-arize-ai-phoenix",
+      "name": "Arize Phoenix",
+      "url": "https://github.com/Arize-ai/phoenix/releases.atom",
+      "type": "GITHUB",
+      "category": "SAFETY",
+      "description": "Model tracing and evaluation",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-langfuse-langfuse",
+      "name": "Langfuse",
+      "url": "https://github.com/langfuse/langfuse/releases.atom",
+      "type": "GITHUB",
+      "category": "SAFETY",
+      "description": "Open tracing and evaluation for model applications",
+      "enabledByDefault": false
+    },
+    {
+      "id": "ai-fairlearn-fairlearn",
+      "name": "Fairlearn",
+      "url": "https://github.com/fairlearn/fairlearn/releases.atom",
+      "type": "GITHUB",
+      "category": "SAFETY",
+      "description": "Assess and improve model fairness",
+      "enabledByDefault": false
+    }
+  ]
+}

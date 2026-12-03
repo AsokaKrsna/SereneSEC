@@ -1,6 +1,7 @@
 import { Check, ChevronDown, SlidersHorizontal } from 'lucide-react';
 import type { Category } from '../types';
 import { ActionMenu } from './ActionMenu';
+import { libraryCategories } from '../library';
 import { categoryLabels } from './ThreatBadges';
 
 type Topic = Category | 'ALL';
@@ -11,16 +12,18 @@ interface CategoryFilterProps {
   categoryCounts: Partial<Record<Topic, number>>;
 }
 
-const topics: [Topic, string][] = [
-  ['ALL', 'All topics'],
-  ...(Object.entries(categoryLabels) as [Category, string][]).sort(([, a], [, b]) => a.localeCompare(b)),
-];
 
 export function CategoryFilter({ selectedCategory, onSelectCategory, categoryCounts }: CategoryFilterProps) {
   const label = selectedCategory === 'ALL' ? 'All topics' : categoryLabels[selectedCategory];
-  const orderedTopics = [
-    topics[0],
-    ...topics.slice(1).sort(([a], [b]) => Number(!!categoryCounts[b]) - Number(!!categoryCounts[a])),
+  const categories = [...new Set([
+    ...libraryCategories,
+    ...Object.keys(categoryCounts).filter((category) => category !== 'ALL') as Category[],
+  ])];
+  const orderedTopics: [Topic, string][] = [
+    ['ALL', 'All topics'],
+    ...categories.sort((a, b) => Number(!!categoryCounts[b]) - Number(!!categoryCounts[a])
+      || (categoryLabels[a] ?? a).localeCompare(categoryLabels[b] ?? b))
+      .map((category): [Category, string] => [category, categoryLabels[category] ?? category]),
   ];
 
   return (
