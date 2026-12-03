@@ -42,7 +42,7 @@ export function Header({
               <ThemeIcon size={17} aria-hidden="true" /> {theme === 'dark' ? 'Light appearance' : 'Dark appearance'}
             </button>
             <button type="button" onClick={onToggleCompact}>
-              <LayoutList size={17} aria-hidden="true" /> {isCompact ? 'Show article previews' : 'Use compact list'}
+              <LayoutList size={17} aria-hidden="true" /> {isCompact ? 'Show article previews' : 'Use compact view'}
             </button>
             <button type="button" onClick={onOpenShortcuts}>
               <Keyboard size={17} aria-hidden="true" /> Keyboard shortcuts

@@ -10,7 +10,9 @@ import { ReaderModal } from './components/ReaderModal';
 import { SourceManagerModal } from './components/SourceManagerModal';
 import { ShortcutsModal } from './components/ShortcutsModal';
 import { EmptyState } from './components/EmptyState';
-import { AlertCircle, CheckCheck, Search, X } from 'lucide-react';
+import { AlertCircle, CheckCheck, ChevronLeft, ChevronRight, LayoutGrid, List, Search, X } from 'lucide-react';
+
+const pageSize = 48;
 
 export const App: React.FC = () => {
   const [articles, setArticles] = useState<Article[]>([]);
@@ -41,6 +43,8 @@ export const App: React.FC = () => {
 
   // Active highlighted article index for keyboard navigation
   const [focusedIndex, setFocusedIndex] = useState<number>(-1);
+  const [pageIndex, setPageIndex] = useState(0);
+  const listStart = useRef<HTMLDivElement>(null);
   const articleRefs = useRef<(HTMLElement | null)[]>([]);
 
   // Apply theme class to root
@@ -258,6 +262,31 @@ export const App: React.FC = () => {
     });
   }, [articles, currentTab, selectedCategory, searchQuery]);
 
+  const pageCount = Math.max(1, Math.ceil(filteredArticles.length / pageSize));
+  const currentPage = Math.min(pageIndex, pageCount - 1);
+  const pageStart = currentPage * pageSize;
+  const visibleArticles = filteredArticles.slice(pageStart, pageStart + pageSize);
+
+  useEffect(() => {
+    setPageIndex((previous) => Math.min(previous, pageCount - 1));
+  }, [pageCount]);
+
+  useEffect(() => {
+    if (focusedIndex >= 0) articleRefs.current[focusedIndex - pageStart]?.scrollIntoView({ block: 'nearest' });
+  }, [focusedIndex, pageStart]);
+
+  const resetBrowsing = () => {
+    setFocusedIndex(-1);
+    setPageIndex(0);
+  };
+
+  const changePage = (next: number) => {
+    setFocusedIndex(-1);
+    setPageIndex(next);
+    listStart.current?.scrollIntoView({ block: 'start' });
+    listStart.current?.focus({ preventScroll: true });
+  };
+
   // Actions
   const handleToggleFavorite = async (article: Article) => {
     const updated = !article.isFavorite;
@@ -318,14 +347,14 @@ export const App: React.FC = () => {
   };
 
   const handleMarkAllRead = async () => {
-    const unreadIds = articles.filter((a) => a.state === 'UNREAD').map((a) => a.id);
-    if (unreadIds.length === 0) return;
+    const unreadIds = new Set(articles.filter((article) => article.state === 'UNREAD').map((article) => article.id));
+    if (!unreadIds.size) return;
 
-    for (const id of unreadIds) {
-      await db.articles.update(id, { state: 'READ' });
-    }
-    setArticles((prev) =>
-      prev.map((a) => (a.state === 'UNREAD' ? { ...a, state: 'READ' } : a))
+    await db.articles.bulkUpdate([...unreadIds].map((key) => ({ key, changes: { state: 'READ' } })));
+    setArticles((previous) =>
+      previous.map((article) => unreadIds.has(article.id) && article.state === 'UNREAD'
+        ? { ...article, state: 'READ' }
+        : article)
     );
   };
 
@@ -350,20 +379,15 @@ export const App: React.FC = () => {
       if (e.key === '/') {
         e.preventDefault();
         searchInput.current?.focus();
-      } else if (e.key === 'j' || e.key === 'ArrowDown') {
+      } else if (['j', 'ArrowDown', 'k', 'ArrowUp'].includes(e.key)) {
         e.preventDefault();
-        setFocusedIndex((prev) => {
-          const next = Math.min(prev + 1, filteredArticles.length - 1);
-          articleRefs.current[next]?.scrollIntoView({ block: 'nearest' });
-          return next;
-        });
-      } else if (e.key === 'k' || e.key === 'ArrowUp') {
-        e.preventDefault();
-        setFocusedIndex((prev) => {
-          const next = filteredArticles.length ? Math.max(prev - 1, 0) : -1;
-          articleRefs.current[next]?.scrollIntoView({ block: 'nearest' });
-          return next;
-        });
+        if (!filteredArticles.length) return;
+        const direction = e.key === 'j' || e.key === 'ArrowDown' ? 1 : -1;
+        const next = focusedIndex < pageStart || focusedIndex >= pageStart + pageSize
+          ? pageStart
+          : Math.max(0, Math.min(focusedIndex + direction, filteredArticles.length - 1));
+        setFocusedIndex(next);
+        setPageIndex(Math.floor(next / pageSize));
       } else if (e.key === 'Enter' || e.key === 'o') {
         if (focusedIndex >= 0 && focusedIndex < filteredArticles.length) {
           handleSelectArticle(filteredArticles[focusedIndex]);
@@ -394,6 +418,7 @@ export const App: React.FC = () => {
   }, [
     filteredArticles,
     focusedIndex,
+    pageStart,
     selectedArticle,
     isSourceManagerOpen,
     isShortcutsOpen,
@@ -407,7 +432,7 @@ export const App: React.FC = () => {
   const clearFilters = () => {
     setSearchQuery('');
     setSelectedCategory('ALL');
-    setFocusedIndex(-1);
+    resetBrowsing();
   };
 
   return (
@@ -428,7 +453,7 @@ export const App: React.FC = () => {
         <aside className="library-sidebar">
           <LibraryNavigation
             currentTab={currentTab}
-            onSelectTab={(tab) => { setCurrentTab(tab); setFocusedIndex(-1); }}
+            onSelectTab={(tab) => { setCurrentTab(tab); resetBrowsing(); }}
             counts={{ INBOX: unreadCount, SAVED: savedCount, FAVORITES: favoriteCount }}
           />
         </aside>
@@ -449,33 +474,43 @@ export const App: React.FC = () => {
               <Search size={18} aria-hidden="true" />
               <input
                 ref={searchInput} type="search" placeholder="Search articles" aria-label="Search articles"
-                value={searchQuery} onChange={(event) => { setSearchQuery(event.target.value); setFocusedIndex(-1); }}
+                value={searchQuery} onChange={(event) => { setSearchQuery(event.target.value); resetBrowsing(); }}
               />
               {searchQuery ? (
                 <button type="button" className="icon-button" aria-label="Clear search" onClick={() => {
-                  setSearchQuery(''); setFocusedIndex(-1); searchInput.current?.focus();
+                  setSearchQuery(''); resetBrowsing(); searchInput.current?.focus();
                 }}><X size={17} aria-hidden="true" /></button>
               ) : <kbd aria-hidden="true">/</kbd>}
             </div>
             <CategoryFilter
               selectedCategory={selectedCategory}
-              onSelectCategory={(category) => { setSelectedCategory(category); setFocusedIndex(-1); }}
+              onSelectCategory={(category) => { setSelectedCategory(category); resetBrowsing(); }}
               categoryCounts={categoryCounts}
             />
           </div>
-          <div className="feed-meta">
-            <span>{filteredArticles.length} {filteredArticles.length === 1 ? 'article' : 'articles'}</span>
-            {currentTab === 'INBOX' && unreadCount > 0 && (
-              <button type="button" className="quiet-button" onClick={handleMarkAllRead}>
-                <CheckCheck size={17} aria-hidden="true" /> Mark all read
+          <div className="feed-meta" ref={listStart} tabIndex={-1}>
+            <span aria-live="polite">
+              {pageCount > 1 ? `${pageStart + 1}–${pageStart + visibleArticles.length} of ` : ''}
+              {filteredArticles.length.toLocaleString()} {filteredArticles.length === 1 ? 'article' : 'articles'}
+            </span>
+            <div className="feed-actions">
+              <button type="button" className="quiet-button view-toggle" aria-pressed={isCompact}
+                onClick={() => setIsCompact((previous) => !previous)}>
+                {isCompact ? <LayoutGrid size={17} aria-hidden="true" /> : <List size={17} aria-hidden="true" />}
+                Compact
               </button>
-            )}
+              {currentTab === 'INBOX' && unreadCount > 0 && (
+                <button type="button" className="quiet-button" onClick={handleMarkAllRead}>
+                  <CheckCheck size={17} aria-hidden="true" /> Mark all read
+                </button>
+              )}
+            </div>
           </div>
           {filteredArticles.length ? (
-            <div className="reading-list">
-              {filteredArticles.map((article, idx) => (
+            <div className={`reading-list ${isCompact ? 'reading-list-compact' : ''}`}>
+              {visibleArticles.map((article, idx) => (
                 <div key={article.id} ref={(element) => { articleRefs.current[idx] = element; }}
-                  data-keyboard-current={focusedIndex === idx || undefined}>
+                  data-keyboard-current={focusedIndex === pageStart + idx || undefined}>
                   <ArticleCard
                     article={article}
                     onSelect={handleSelectArticle}
@@ -490,6 +525,19 @@ export const App: React.FC = () => {
             </div>
           ) : (
             <EmptyState tab={currentTab} loading={isSyncing && !articles.length} filtered={filtered} onClearFilters={clearFilters} />
+          )}
+          {pageCount > 1 && (
+            <nav className="reading-pagination" aria-label="Article pages">
+              <button type="button" className="quiet-button" disabled={currentPage === 0}
+                onClick={() => changePage(currentPage - 1)}>
+                <ChevronLeft size={17} aria-hidden="true" /> Previous
+              </button>
+              <span>Page {currentPage + 1} of {pageCount}</span>
+              <button type="button" className="quiet-button" disabled={currentPage + 1 === pageCount}
+                onClick={() => changePage(currentPage + 1)}>
+                Next <ChevronRight size={17} aria-hidden="true" />
+              </button>
+            </nav>
           )}
         </main>
       </div>
